@@ -175,7 +175,7 @@
   function iso(y, m, d){ return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d; }
   function jdate(s){ var p = s.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + "月" + (+p[2]) + "日（" + WD[d.getDay()] + "）"; }
   function yen(n){ return n.toLocaleString("ja-JP") + "円"; }
-  // 値段はふつうに出し、ボタンには値段も無料も付けない（2026-11-27 てつさん指示。いまは支払いの仕組みができるまで0円のまま）
+  // 値段はふつうに出し、ボタンには値段も無料も付けない（2026-11-27。いまは支払いの仕組みができるまで0円のまま）
   function price(n){ return yen(n); }
   function payBtn(n, verb){ return verb; }
 

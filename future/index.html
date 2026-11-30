@@ -266,7 +266,7 @@
     box.appendChild(b); box.appendChild(c); bg.appendChild(box); document.body.appendChild(bg); b.focus();
   }
 
-  // 選べる範囲の説明（生年月日が無い人は今日から）。11/26 てつさん指示の言い回し
+  // 選べる範囲の説明（生年月日が無い人は今日から）。11/26の言い回し
   function rangeText(){
     if (PAIR) return "おふたりが生まれた日から、今日の1年後までの日を選べます。";
     return (ST && ST.birthdate) ? "生まれた日から、今日の1年後までの日を選べます。" : "今日から、1年後までの日を選べます。";
@@ -376,7 +376,7 @@
 
   api("/future/api/state").then(function(j){
     ST = j; (j.seen || []).forEach(function(x){ seen[x] = true; });
-    $("sub").textContent = "1日分 " + j.price + "円";   // 値段はふつうに出す（2026-11-27 てつさん指示。いまは0円のまま）
+    $("sub").textContent = "1日分 " + j.price + "円";   // 値段はふつうに出す（2026-11-27。いまは0円のまま）
     $("tobd").hidden = !j.birthdate || j.birthdate < j.start;
     $("lead").textContent = "見たい日を選んでください。" + rangeText();
     fillSelects();
