@@ -8,6 +8,8 @@
 <link rel="icon" href="/favicon-32x32.png">
 <!-- 「トークに戻る」でページを閉じる（liff.closeWindow は liff.init の前でも使える：LIFF SDK v2.4.0 以降） -->
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="stylesheet" href="/liff-theme/mirai-loader.css">
+<script src="/liff-theme/mirai-loader.js"></script>
 <style>
   /* 個人鑑定の面談カード（2026-10-18）。配色は /start と同じ：やわらかいインディゴと控えめな金。
      背景はミライの既存画像を強くぼかしたもの（商品ごとに画像を変える）。 */
@@ -69,9 +71,8 @@
   .next:disabled{opacity:.45;box-shadow:none}
   .link{display:block;text-align:center;text-decoration:none}
 
-  .think{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px;color:var(--sub-on-dark);font-size:17px;text-align:center}
-  .think img{width:64px;height:64px;border-radius:50%;border:2px solid rgba(236,223,191,.7);animation:breathe 1.8s ease-in-out infinite}
-  @keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
+  .think{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;color:var(--sub-on-dark);font-size:17px;text-align:center}
+  /* 作っている間の絵は /liff-theme/mirai-loader.css の小さめ（5か所で共通・12/2） */
   .dots::after{content:"";animation:dots 1.4s steps(4,end) infinite}
   @keyframes dots{0%{content:""}25%{content:"・"}50%{content:"・・"}75%{content:"・・・"}}
   .err{padding:16px 18px;color:#fff;font-size:16px}
@@ -100,7 +101,7 @@
     <div class="q" id="q"></div>
   </main>
   <div class="sheet fade" id="sheet">
-    <div class="think"><img src="img/mirai.png" alt=""><span class="dots">ひらいています</span></div>
+    <div class="think"><script>document.write(MiraiLoader.html({small:true}))</script><span class="dots">ひらいています</span></div>
   </div>
 </div>
 
@@ -261,8 +262,8 @@
 
   function thinking(text){
     var sh = $("sheet"); sh.innerHTML = "";
-    var t = el("div", "think"); var im = el("img"); im.src = "img/mirai.png"; im.alt = "";
-    t.appendChild(im); t.appendChild(el("span", "dots", text || "ミライが考えています"));
+    var t = el("div", "think");
+    t.appendChild(MiraiLoader.make({small:true})); t.appendChild(el("span", "dots", text || "ミライが考えています"));
     sh.appendChild(t);
   }
 
@@ -303,7 +304,7 @@ import { loadDefaultJapaneseParser } from "https://cdn.jsdelivr.net/npm/budoux@0
 const parser = loadDefaultJapaneseParser();
 window.__bx = function(){
   try {
-    document.querySelectorAll(".q,.lead,.opt span,.hint,.err,.think span").forEach(el => {
+    document.querySelectorAll(".q,.lead,.opt span,.hint,.err,.think > span").forEach(el => {
       if (el.dataset.bx === el.textContent) return;
       el.normalize();
       parser.applyToElement(el);

@@ -1,0 +1,36 @@
+/* 「作っている間」の絵（2026-12-01）。大切な日・日付指定（あなたの運勢・ふたりの相性）・鑑定書・登録で共通。
+   ミライが淡い宇宙にふわふわ浮かび、まわりで小さな星がまたたき、金色の細い輪の上を小さな星がゆっくり回る。
+   絵は登録の画面のミライ（流れ星に乗った全身）の元の絵を、Higgsfield で背景だけ消したもの（mirai-float.png・12/2）。
+   色は ivory-gold.css の金とアイボリー。宇宙は暗くしすぎない（藤色がかった紺を、外へ向けてアイボリーに溶かす）。 */
+.mloader{position:relative;width:260px;height:260px;margin:0 auto 18px;pointer-events:none}
+.mloader .ml-sky{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 46%,#5b628f 0%,#6e74a0 34%,rgba(150,148,182,.55) 56%,rgba(243,235,220,0) 71%)}
+.mloader .ml-mirai{position:absolute;left:50%;top:50%;width:150px;margin:-92px 0 0 -75px;
+  filter:drop-shadow(0 8px 14px rgba(43,36,24,.28));animation:ml-float 3.4s ease-in-out infinite}
+.mloader .ml-tw{position:absolute;width:10px;height:10px;color:#F6E7B5;opacity:.3;animation:ml-twinkle 2.6s ease-in-out infinite}
+.mloader .ml-tw.ml-w{color:#FFFCF5}
+.mloader .ml-tw svg{display:block;width:100%;height:100%}
+/* 金色の細い輪（少し傾けた楕円）。星は輪の上をゆっくり回り、奥へ回ると薄くなる */
+.mloader .ml-orbit{position:absolute;left:50%;top:50%;width:224px;height:224px;margin:-112px 0 0 -112px;
+  transform:translateY(34px) rotate(-12deg) scaleY(.30)}
+.mloader .ml-ring{position:absolute;inset:0;border-radius:50%;border:1.6px solid rgba(201,169,78,.9);
+  box-shadow:0 0 6px rgba(234,219,180,.8)}
+.mloader .ml-spin{position:absolute;inset:0;animation:ml-spin 7s linear infinite}
+.mloader .ml-os{position:absolute;left:50%;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;color:#F2D98A;
+  animation:ml-counter 7s linear infinite, ml-depth 7s linear infinite}
+.mloader .ml-os svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(255,236,170,.95))}
+/* 輪と星の手前半分は、ミライの前を通る（同じものを重ね、下半分だけ見せる） */
+.mloader .ml-orbit.ml-front{clip-path:inset(50% -20px -20px -20px)}
+/* 小さめ（鑑定書の「ミライが考えています」など・12/1 てつさん指示）。形はそのまま縮める */
+.mloader.ml-sm{zoom:.6;margin-bottom:6px}
+@keyframes ml-float{0%,100%{transform:translateY(4px) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes ml-twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes ml-spin{to{transform:rotate(360deg)}}
+/* 輪を縦に縮めたぶんを星だけ戻し、回転も打ち消して、星の形を保つ */
+@keyframes ml-counter{from{transform:rotate(0deg) scaleY(3.333)}to{transform:rotate(-360deg) scaleY(3.333)}}
+/* 0%＝輪の奥（上）。奥では薄く、手前（下）では明るい */
+@keyframes ml-depth{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .mloader .ml-mirai,.mloader .ml-tw,.mloader .ml-spin,.mloader .ml-os{animation:none}
+  .mloader .ml-tw{opacity:.8}
+}

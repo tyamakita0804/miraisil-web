@@ -6,8 +6,9 @@
 <title>大切な日を登録する | 今日の運勢 AIミライ</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon-32x32.png">
-<link rel="stylesheet" href="/liff-theme/ivory-gold.css">
+<link rel="stylesheet" href="/liff-theme/ivory-gold.css"><link rel="stylesheet" href="/liff-theme/mirai-loader.css">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="/liff-theme/mirai-loader.js"></script>
 <style>
   /* 大切な日を登録する（2026-11-21 夜・11-25 改名）。1画面に1つの質問。色は /liff-theme/ivory-gold.css（振り返りの画面と共通）。ここに色の値を書かない。 */
   *{box-sizing:border-box;margin:0;padding:0}
@@ -77,9 +78,7 @@
   .note{font-size:13px;color:var(--muted);margin:10px 2px 0}
   .test{font-size:13px;color:var(--gold-text);background:var(--cream-tint);border-radius:10px;padding:8px 10px;margin-top:10px}
   .think{text-align:center;padding:40px 8px}
-  .orb{width:120px;height:120px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7dc,var(--gold) 55%,var(--bar));
-       box-shadow:0 0 40px rgba(201,169,78,.6);animation:pulse 1.8s ease-in-out infinite}
-  @keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+  /* 作っている間の絵は /liff-theme/mirai-loader.css（5か所で共通・12/2） */
   .think p{font-size:17px;color:var(--navy)}
   .think small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
   .best{background:var(--card);color:var(--ink);border:1px solid var(--frame);border-radius:20px;padding:18px;box-shadow:var(--shadow-strong)}
@@ -410,7 +409,7 @@
   function showConsult(c){
     var v = screen();
     if (c.status === "generating") {
-      var t = el("div", "think"); t.appendChild(el("div", "orb"));
+      var t = el("div", "think"); t.appendChild(MiraiLoader.make());
       t.appendChild(el("p", null, "ミライが星の配置を読んでいます…"));
       t.appendChild(el("small", null, "20秒ほどかかります。閉じても、あとで開き直すと結果が見られます。"));
       v.appendChild(t);

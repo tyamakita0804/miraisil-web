@@ -10,6 +10,7 @@
 <meta property="og:description" content="あなたのための運勢を、毎朝LINEで。">
 <meta property="og:image" content="https://miraisil.jp/ogp.png">
 <link rel="icon" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/liff-theme/mirai-loader.css">
 <style>
   /* 2026-10-13 配色の再調整：男女どちらにも。クリーム地に、やわらかいインディゴと控えめな金。
      最初の紺・金ほど重くせず、パステルほど甘くしない。変数名は以前のまま（--navy＝濃い文字色・主色）。 */
@@ -131,9 +132,8 @@
   .free div{font-size:clamp(18px,5.8vw,22px);font-weight:700;color:var(--navy);padding:6px 0 6px 38px;position:relative}
   .free div::before{content:"✓";position:absolute;left:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--navy-2);color:#fff;font-size:17px;line-height:26px;text-align:center}
 
-  .loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 0;color:var(--muted)}
-  .spin{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--navy-2);border-radius:50%;animation:spin .9s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0 30px;color:var(--muted)}
+  /* 作っている間の絵は /liff-theme/mirai-loader.css の小さめ（5か所で共通・12/2）。.ml-slot に入れる */
   .err{background:#fdf0f0;border:1.5px solid #e6b3b3;color:#8a2a2a;border-radius:14px;padding:12px 16px;margin-top:14px;font-size:17px}
   .testbar{background:#8a2a2a;color:#fff;text-align:center;font-size:14px;padding:4px}
   .code{font-size:30px;letter-spacing:.18em;font-weight:700;color:var(--navy);text-align:center;background:#fff;border:2px dashed var(--gold);border-radius:14px;padding:10px;margin:10px 0}
@@ -272,7 +272,7 @@
   <!-- S10 結果② -->
   <section class="screen" data-s="10">
     <h2><span class="nn"></span>さんの星のプロフィール</h2>
-    <div id="s10body"><div class="loading"><div class="spin"></div>星の位置を計算しています…</div></div>
+    <div id="s10body"><div class="loading"><span class="ml-slot"></span>星の位置を計算しています…</div></div>
     <button class="btn" type="button" data-next id="s10next" disabled>次へ</button>
   </section>
 
@@ -318,7 +318,7 @@
   <!-- S15 14日間 -->
   <section class="screen" data-s="15">
     <h2><span class="nn"></span>さんの、これからの14日間</h2>
-    <div id="s15body"><div class="loading"><div class="spin"></div>計算しています…</div></div>
+    <div id="s15body"><div class="loading"><span class="ml-slot"></span>計算しています…</div></div>
     <p class="small">星の動きから計算した、<span class="nn"></span>さんの総合運です。</p>
     <button class="btn" type="button" data-next id="s15next" disabled>次へ</button>
   </section>
@@ -361,9 +361,13 @@
   </footer>
 </main>
 
+<script src="/liff-theme/mirai-loader.js"></script>
 <script>
 (function(){
   "use strict";
+  // 作っている間の絵（/liff-theme/mirai-loader.js・小さめ）。最初から書いてある分もここで入れる
+  function LOADING(text){ return '<div class="loading">' + MiraiLoader.html({small:true}) + text + '</div>'; }
+  document.querySelectorAll(".ml-slot").forEach(function(s){ s.parentNode.replaceChild(MiraiLoader.make({small:true}), s); });
   var API = "https://miraisil-webhook.onrender.com/start/api/";
   var LIFF_ID = "2010604081-ZArs25u8";
   var BOT = "@768invlu";
@@ -599,7 +603,7 @@
     }
     if (n === 6 && st.a.birthdate) { var p = st.a.birthdate.split("-"); $("by").value = +p[0]; $("bm").value = +p[1]; fillDays(); $("bd").value = +p[2]; }
     if (n === 7) {
-      $("s7body").innerHTML = '<div class="loading"><div class="spin"></div>星の位置を計算しています…</div>';
+      $("s7body").innerHTML = LOADING("星の位置を計算しています…");
       $("s7next").disabled = true;
       loadSigns().then(function(j){
         var moon = j.moon.pending ? starRow("月", j.moon.candidates.join(" か "), "生まれた時刻で決まります。次の質問のあとで確かめます。") : starRow("月", j.moon.ja, j.moon.line);
@@ -612,7 +616,7 @@
     if (n === 9) regionsView();
     if (n === 10) {
       $("s10next").disabled = true;
-      $("s10body").innerHTML = '<div class="loading"><div class="spin"></div>星の位置を計算しています…</div>';
+      $("s10body").innerHTML = LOADING("星の位置を計算しています…");
       loadProfile().then(function(j){
         var html = starRow("太陽", j.sun.ja, j.sun.line);
         html += j.moon.pending ? starRow("月", j.moon.candidates.join(" か "), "生まれた時刻がわかると決まります。") : starRow("月", j.moon.ja, j.moon.line);

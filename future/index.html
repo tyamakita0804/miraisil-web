@@ -6,8 +6,9 @@
 <title>日付指定 あなたの運勢 | 今日の運勢 AIミライ</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon-32x32.png">
-<link rel="stylesheet" href="/liff-theme/ivory-gold.css">
+<link rel="stylesheet" href="/liff-theme/ivory-gold.css"><link rel="stylesheet" href="/liff-theme/mirai-loader.css">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="/liff-theme/mirai-loader.js"></script>
 <style>
   /* 日付指定 あなたの運勢（2026-11-25）。LINE の回転式の日付選択の代わりのカレンダー。
      色は /liff-theme/ivory-gold.css（振り返り・大切な日の画面と共通）。ここに色の値を書かない。 */
@@ -80,13 +81,10 @@
 
   /* 押したあと */
   .wait{position:fixed;inset:0;background:var(--page-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:40}
-  .wait img{width:120px;height:120px;border-radius:50%;box-shadow:0 6px 20px rgba(90,70,30,.25);margin-bottom:18px;animation:float 2.4s ease-in-out infinite}
   .wait h2{font-size:21px;color:var(--ink);line-height:1.6}
   .wait h2 span{display:inline-block}   /* 「。」のあとで折り返す */
   .wait p{font-size:15px;color:var(--muted);margin-top:8px}
   .wait .chat{margin-top:22px}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  @media (prefers-reduced-motion: reduce){.wait img{animation:none}}
 
   .chat{display:block;text-align:center;margin:8px auto 0;max-width:320px;width:100%;padding:14px;border-radius:999px;background:#06C755;color:#fff;font-weight:700;text-decoration:none;font-size:17px}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
@@ -274,7 +272,7 @@
 
   function waitView(title, text){
     var w = el("div", "wait");
-    var img = el("img"); img.src = "/start/img/mirai.png"; img.alt = "ミライ"; w.appendChild(img);
+    w.appendChild(MiraiLoader.make());   // 作っている間の絵（5か所で共通・12/2）
     var h = el("h2");   // 文ごとに折り返す（「ミライが星を読んでいます。」「トークに届けます」）
     title.split(/(?<=。)/).forEach(function(t){ h.appendChild(el("span", null, t)); });
     w.appendChild(h);
