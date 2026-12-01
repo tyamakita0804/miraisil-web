@@ -71,6 +71,7 @@
   .opt{min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;cursor:pointer;padding:4px 2px}
   .opt.on.r1{background:var(--good-bg);border-color:var(--good);color:var(--good);font-weight:700}
   .opt.on.r0{background:var(--cream-tint);border-color:var(--gold);color:var(--ink);font-weight:700}
+  .pick .pm .nw{display:inline-block}
   .opt.on.rm1{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:700}
   .opt:disabled{opacity:.6}
   .memo{margin-top:12px}
@@ -153,7 +154,7 @@
   // 日付つきで開いたとき（?d=YYYY-MM-DD）。LINE ログインへ回すときも日付を持っていく。
   var D0 = /^\d{4}-\d{2}-\d{2}$/.test(qs.get("d") || "") ? qs.get("d") : null;
   if (D0) LIFF_URL += "&d=" + D0;
-  var LABEL = { "1": "良かった", "0": "ふつう", "-1": "よくなかった" };
+  var LABEL = { "1": "良かった", "0": "ふつう", "-1": "悪かった" };   // 12/1「よくなかった」→「悪かった」（朝のカードとそろえる）
   var CLS = { "1": "r1", "0": "r0", "-1": "rm1" };
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -272,7 +273,9 @@
       var b = el("button", "pick" + (c.rating != null ? " done" : ""));
       b.type = "button";
       b.appendChild(el("span", "pn", c.emoji + " " + c.label));
-      b.appendChild(el("span", "pm", c.rating != null ? ("✓ 記録済み（" + LABEL[c.rating] + "）") : (c.score != null ? ("予報 " + c.score + "点") : "")));
+      var pm = el("span", "pm", c.rating != null ? "✓ 記録済み" : (c.score != null ? ("予報 " + c.score + "点") : ""));
+      if (c.rating != null) pm.appendChild(el("span", "nw", "（" + LABEL[c.rating] + "）"));   // 「悪かっ／た」と途中で切らない（12/1）
+      b.appendChild(pm);
       b.addEventListener("click", function(){ showCat(c); });
       g.appendChild(b);
     });
@@ -294,7 +297,7 @@
     // 3つのボタンは「選ぶ」だけ。保存は一番下の［保存する］で、評価とひとことを一緒に（2026-11-25）
     var pick = c.rating != null ? c.rating : null;
     var opts = el("div", "opts"), btns = {};
-    [-1, 0, 1].forEach(function(r){   // 左から よくなかった・ふつう・良かった
+    [-1, 0, 1].forEach(function(r){   // 左から 悪かった・ふつう・良かった
       var b = el("button", "opt " + CLS[r], LABEL[r]);
       b.type = "button";
       b.addEventListener("click", function(){ pick = r; refresh(); });
