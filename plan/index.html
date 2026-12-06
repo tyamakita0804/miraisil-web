@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>プレミアムプラン | 今日の運勢 AIミライ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/liff-theme/ivory-gold.css">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  /* プレミアムプランの申し込み・解約（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
+     申し込みの最後の画面（特商法 第12条の6）：値段・支払いの時期と方法・自動更新・始まる時期・解約の方法と返金を出す。
+     ボタンには値段を入れず、支払いと分かる言葉にする（12/6 てつさん指示）。 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.7;min-height:100vh}
+  button{font-family:inherit;font-size:inherit;color:inherit}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+  .head{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .head img{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 12px rgba(90,70,30,.2);flex:none}
+  .head h1{font-size:22px;color:var(--ink);line-height:1.4}
+  .head .sub{font-size:14px;color:var(--gold-text);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--frame);border-radius:18px;padding:18px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .price{font-size:30px;font-weight:800;color:var(--gold-deep)}
+  .price small{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+  ul.terms{list-style:none;margin-top:8px}
+  ul.terms li{font-size:14px;color:var(--muted);margin-top:6px;padding-left:1em;text-indent:-1em}
+  ul.terms li::before{content:"・"}
+  ul.feat{list-style:none;margin:10px 0 2px}
+  ul.feat li{font-size:16px;margin-top:4px}
+  .lead{font-size:16px}
+  .go{display:block;width:100%;min-height:54px;border-radius:999px;border:none;background:var(--btn-gold);color:var(--ink);font-size:18px;font-weight:700;margin-top:16px;cursor:pointer;text-align:center;text-decoration:none;line-height:54px}
+  .ghost{display:block;width:100%;min-height:48px;border-radius:999px;border:1.5px solid var(--frame);background:#fff;color:var(--gold-text);font-size:16px;font-weight:700;margin-top:12px;cursor:pointer}
+  .go:disabled,.ghost:disabled{opacity:.5}
+  .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
+  .ok{font-size:20px;font-weight:700;text-align:center;margin:4px 0 8px}
+  .chat{display:block;text-align:center;margin-top:18px;font-size:15px;color:var(--gold-text)}
+  .fatal{text-align:center;padding:30px 10px}
+  .fatal h2{font-size:20px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="head">
+    <img src="/start/img/mirai.png" alt="ミライ">
+    <div>
+      <h1>プレミアムプラン</h1>
+      <div class="sub" id="sub">読み込んでいます…</div>
+    </div>
+  </div>
+
+  <!-- 申し込み -->
+  <div id="join" class="card" hidden>
+    <p class="price"><span id="price"></span><small>（税込・1か月ごと）</small></p>
+    <ul class="feat">
+      <li>☀️ 毎朝7時に、あなた専用の運勢のカード</li>
+      <li>🗨 ミライにできごとを話せる</li>
+      <li>📈 振り返るほど、点数があなたに合っていく</li>
+    </ul>
+    <ul class="terms">
+      <li>お支払い：登録したクレジットカードで、いまお支払い。以後は毎月、申し込んだ日と同じ日に自動でお支払い（自動更新）</li>
+      <li>ご利用：お支払いのあと、すぐに始まります</li>
+      <li>解約：いつでも、トークで「解約」と送って開く画面からできます。解約しても、次のお支払い日まで使えます。日割りの返金はしません</li>
+      <li>お支払いのときに、カード会社の本人確認の画面が出ます</li>
+    </ul>
+    <div class="err" id="jerr" hidden></div>
+    <button class="go" id="jgo" type="button">支払って会員になる</button>
+    <a class="go" id="tocard" hidden>カードを登録する</a>
+  </div>
+
+  <!-- 会員（解約） -->
+  <div id="member" class="card" hidden>
+    <p class="lead" id="mtext"></p>
+    <div class="err" id="merr" hidden></div>
+    <button class="ghost" id="mcancel" type="button" hidden>解約する</button>
+    <button class="ghost" id="mundo" type="button" hidden>解約を取り消す</button>
+    <a class="ghost" id="mcard" hidden style="text-align:center;line-height:48px;text-decoration:none">お支払いのカードを変更する</a>
+  </div>
+
+  <!-- 解約の確認 -->
+  <div id="confirm" class="card" hidden>
+    <p class="lead" id="ctext"></p>
+    <button class="go" id="cgo" type="button">解約する</button>
+    <button class="ghost" id="cback" type="button">やめる</button>
+  </div>
+
+  <div id="done" class="card" hidden>
+    <p class="ok" id="dtitle"></p>
+    <p class="lead" id="dtext"></p>
+  </div>
+
+  <div id="fatal" class="fatal" hidden>
+    <h2 id="ftitle"></h2>
+    <p id="ftext"></p>
+  </div>
+
+  <a class="chat" id="tochat" href="https://line.me/R/oaMessage/%40768invlu/">トークに戻る</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var qs = new URLSearchParams(location.search);
+  var LIFF_URL = "https://liff.line.me/2010604081-ZArs25u8?member=1";
+  var CARD_URL = "https://liff.line.me/2010604081-ZArs25u8?card=1";
+  var CHAT_URL = "https://line.me/R/oaMessage/%40768invlu/";
+  var API = "https://miraisil-webhook.onrender.com";
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local && qs.get("api")) API = qs.get("api");
+  var ERR = "お支払いができませんでした。時間をおいてお試しください。";
+
+  function $(id){ return document.getElementById(id); }
+  function show(id){ ["join", "member", "confirm", "done", "fatal"].forEach(function(x){ $(x).hidden = x !== id; }); }
+  function store(k, v){ try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function fatal(t, s){ show("fatal"); $("ftitle").textContent = t; $("ftext").textContent = s || ""; $("sub").textContent = ""; }
+  function err(id, t){ var e = $(id); e.textContent = t; e.hidden = false; }
+  function inClient(){ try { return !!(window.liff && liff.isInClient && liff.isInClient()); } catch (e) { return false; } }
+  $("tochat").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (inClient()) { try { liff.closeWindow(); setTimeout(function(){ location.href = CHAT_URL; }, 800); return; } catch (e) {} }
+    location.href = CHAT_URL;
+  });
+
+  var S = load("plan_s") || (local ? qs.get("s") : null);
+  if (!S) {
+    var t = +(load("plan_redir") || 0);
+    if (Date.now() - t > 20000) { store("plan_redir", String(Date.now())); location.replace(LIFF_URL); }
+    else fatal("LINEとの連携ができませんでした。", "LINEのトークから、もう一度開いてください。");
+    return;
+  }
+  function api(path, body){
+    body = body || {}; body.s = S;
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function(r){
+        if (r.status === 401) { store("plan_s", null); location.replace(LIFF_URL); throw new Error("login"); }
+        return r.json().then(function(j){ if (!r.ok) { var e = new Error(j.error || ("http " + r.status)); e.code = j.error; throw e; } return j; });
+      });
+  }
+  function loadPayjp(){
+    return new Promise(function(ok, ng){
+      if (window.Payjp) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.pay.jp/v2/pay.js";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("payjs")); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  var ST = null;
+  function render(){
+    $("sub").textContent = "今日の運勢 AIミライ";
+    $("price").textContent = "月額 " + ST.price.toLocaleString("ja-JP") + "円";
+    if (ST.staff) { fatal("運営の方は会員の扱いです", "お申し込み・お支払いは要りません。"); return; }
+    if (ST.status === "none") {
+      show("join");
+      if (!ST.has_card) {
+        $("jgo").hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL;
+        err("jerr", "お支払いには、クレジットカードの登録が必要です。登録したあと、トークの「プレミアム会員登録」からもう一度お進みください。");
+      }
+      return;
+    }
+    show("member");
+    $("mcancel").hidden = $("mundo").hidden = $("mcard").hidden = true;
+    if (ST.status === "active") {
+      $("mtext").textContent = "プレミアムプランをご利用中です。次のお支払いは" + ST.next + "です（月額" + ST.price + "円・税込）。";
+      $("mcancel").hidden = false;
+    } else if (ST.status === "canceling") {
+      $("mtext").textContent = "解約の手続きが済んでいます。" + ST.next + "までご利用いただけます。それ以降のお支払いはありません。";
+      $("mundo").hidden = false;
+    } else if (ST.status === "paused") {
+      $("mtext").textContent = "毎月のお支払いができなかったため、プレミアムプランをお休みしています。お支払いに使うカードを変更すると、その場でお支払いして再開します。";
+      $("mcard").hidden = false; $("mcard").href = CARD_URL; $("mcancel").hidden = false;
+    }
+  }
+  api("/plan/api/state").then(function(j){ ST = j; render(); }).catch(function(e){
+    if (e && e.code === "closed") { fatal("準備中です", "いまはこちらでお申し込みできません。もうしばらくお待ちください。"); return; }
+    if (e && e.message === "login") return;
+    fatal("うまくひらけませんでした", "少し待ってから、もう一度お試しください。");
+  });
+
+  // 申し込み（最初の月の分は 3Dセキュアを通してお支払い）
+  $("jgo").addEventListener("click", function(){
+    var b = this; b.disabled = true; $("jerr").hidden = true;
+    api("/plan/api/signup").then(function(j){
+      if (j.status !== "tds") return j;
+      return loadPayjp().then(function(){
+        return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
+      }).then(function(){ return api("/plan/api/signup", { charge_id: j.charge_id }); },
+              function(){ var e = new Error("tds"); e.code = "tds"; throw e; });
+    }).then(function(j){
+      show("done"); $("dtitle").textContent = "会員になりました";
+      $("dtext").textContent = "ありがとうございます。明日の朝7時から、あなた専用の運勢のカードを毎朝お届けします。次のお支払いは" + j.next + "です。";
+    }).catch(function(e){
+      b.disabled = false;
+      if (e && e.message === "login") return;
+      if (e && e.code === "pay_nocard") { b.hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL; return; }
+      if (e && e.code === "already") { err("jerr", "すでにプレミアムプランをご利用中です。"); return; }
+      if (e && e.code === "pay_limit") { err("jerr", "今日はこれ以上お支払いできません。明日またお試しください。"); return; }
+      if (e && e.code === "tds") { err("jerr", "カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。"); return; }
+      err("jerr", ERR);
+    });
+  });
+
+  // 解約
+  $("mcancel").addEventListener("click", function(){
+    show("confirm");
+    $("ctext").textContent = ST.status === "paused"
+      ? "解約すると、プレミアムプランはすぐに終わります。これ以降のお支払いはありません。"
+      : "解約しても、" + ST.next + "まではご利用いただけます。それ以降のお支払いはありません。日割りの返金はしません。";
+  });
+  $("cback").addEventListener("click", function(){ render(); });
+  $("cgo").addEventListener("click", function(){
+    var b = this; b.disabled = true;
+    api("/plan/api/cancel").then(function(j){
+      show("done"); $("dtitle").textContent = "解約しました";
+      $("dtext").textContent = j.until ? (j.until + "までご利用いただけます。これ以降のお支払いはありません。") : "プレミアムプランを終了しました。これ以降のお支払いはありません。";
+    }).catch(function(e){ b.disabled = false; if (e && e.message === "login") return; render(); err("merr", "うまくいきませんでした。時間をおいてお試しください。"); });
+  });
+  $("mundo").addEventListener("click", function(){
+    var b = this; b.disabled = true;
+    api("/plan/api/undo").then(function(){ return api("/plan/api/state"); }).then(function(j){ ST = j; render(); })
+      .catch(function(e){ b.disabled = false; if (e && e.message === "login") return; err("merr", "うまくいきませんでした。時間をおいてお試しください。"); });
+  });
+})();
+</script>
+</body>
+</html>
