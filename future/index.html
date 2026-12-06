@@ -77,7 +77,11 @@
   .dlg .dn{font-size:14px;color:var(--muted);margin:0 2px 14px}
   .go{display:block;width:100%;min-height:52px;border:none;border-radius:999px;background:var(--btn-gold);color:var(--ink);font-weight:700;font-size:16px;line-height:1.4;padding:8px 14px;cursor:pointer}
   .go:disabled{opacity:.5}
-  .dp{font-size:15px;font-weight:700;color:var(--gold-deep);text-align:center;margin:-4px 0 12px}
+  .bill{border:1px solid var(--frame);border-radius:14px;background:#fff;padding:10px 14px;margin:0 0 14px}
+  .bill .pr{font-size:28px;font-weight:800;color:var(--gold-deep);line-height:1.3}
+  .bill .pr small{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+  .bill ul{list-style:none;margin-top:4px}
+  .bill li{font-size:13px;color:var(--muted);line-height:1.6;margin-top:3px}
   .cancel{display:block;width:100%;margin-top:8px;min-height:44px;border:none;background:none;color:var(--gold-text);font-size:15px;cursor:pointer}
 
   /* 押したあと */
@@ -256,10 +260,22 @@
                                        : (again ? "前に見た日です。そのときの運勢を、もう一度トークに届けます。"
                                                 : "この日の運勢を、朝と同じカードでトークに届けます。")));
     // 払うのは新しく見る日だけ（前に見た日は払わない）。PAY.JP の支払いを始めるまでは free（2026-12-06）
+    // 申し込みの最後の画面（特商法 第12条の6）：分量・値段・支払いの時期と方法・届く時期・取り消しを出し、ボタンで支払いと分かるようにする。
+    // 値段は枠に大きく出し、ボタンには入れない（大切な日の 11/27 の決まり・12/6 てつさん指示）
     var pay = !again && ST && ST.free === false;
-    if (pay) box.appendChild(el("p", "dp", ST.price + "円（税込）・登録したカードでお支払い"));
-    var b = el("button", "go", PAIR ? (again ? "もう一度見る" : (pay ? ST.price + "円でふたりの相性を見る" : "ふたりの相性を見る"))
-                                    : (again ? "この日の運勢をもう一度見る" : (pay ? ST.price + "円で" : "") + (+d.slice(0, 4)) + "年" + (+d.slice(5, 7)) + "月" + (+d.slice(8, 10)) + "日の運勢を見る"));
+    if (pay) {
+      var bill = el("div", "bill");
+      var pr = el("div", "pr", ST.price.toLocaleString("ja-JP") + "円"); pr.appendChild(el("small", null, "（税込・1日分）")); bill.appendChild(pr);
+      var ul = el("ul");
+      ["お支払い：登録したクレジットカードで、いまお支払い",
+       "お届け：1分ほどで LINE のトークに届きます",
+       "デジタルコンテンツのため、お支払いのあとの取り消し・返金はできません（お届けできなかったときは、お支払いを取り消します）"
+      ].forEach(function(x){ ul.appendChild(el("li", null, x)); });
+      bill.appendChild(ul); box.appendChild(bill);
+    }
+    var b = el("button", "go", pay ? (PAIR ? "支払って相性を見る" : "支払って運勢を見る")
+                                   : PAIR ? (again ? "もう一度見る" : "ふたりの相性を見る")
+                                          : (again ? "この日の運勢をもう一度見る" : (+d.slice(0, 4)) + "年" + (+d.slice(5, 7)) + "月" + (+d.slice(8, 10)) + "日の運勢を見る"));
     var c = el("button", "cancel", "やめる"); b.type = c.type = "button";
     function close(){ if (bg.parentNode) document.body.removeChild(bg); sel = null; draw(); }
     c.addEventListener("click", close);

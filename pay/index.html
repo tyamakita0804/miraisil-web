@@ -51,10 +51,11 @@
     <p class="name" id="name"></p>
     <p class="price"><span id="price"></span><small>（税込・買い切り）</small></p>
     <p class="desc" id="desc"></p>
-    <p class="note" id="how">お支払いは、登録したクレジットカードで行います。お支払いのときに、カード会社の本人確認の画面が出ます。</p>
+    <p class="note" id="how">お支払い：登録したクレジットカードで、いまお支払い。お支払いのときに、カード会社の本人確認の画面が出ます。</p>
     <div class="err" id="err" hidden></div>
     <button class="go" id="go" type="button"></button>
     <a class="go" id="tocard" hidden>カードを登録する</a>
+    <p class="note">お届け：面談（ご購入から30日以内）が終わったあと、鑑定書の閲覧用のURLを LINE のトークにお届けします。</p>
     <p class="note">デジタルコンテンツのため、お支払いのあとの取り消しはできません。面談を始める前で、お買い上げから30日以内なら、返金または期限の延長に応じます。</p>
   </div>
 
@@ -129,7 +130,7 @@
     $("buy").hidden = false;
     if (st.busy) { $("go").hidden = true; showErr(BUSY); return; }
     if (st.free) { $("how").textContent = "運営の方は、お支払いなしで始められます。"; $("go").textContent = "鑑定をはじめる"; return; }
-    $("go").textContent = st.price.toLocaleString("ja-JP") + "円を支払う";
+    $("go").textContent = "支払って申し込む";   // 値段は枠に大きく出し、ボタンには入れない（12/6 てつさん指示）
     if (!st.has_card) {
       $("go").hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL;
       $("how").textContent = "お支払いには、クレジットカードの登録が必要です。登録したあと、トークのカードからもう一度お進みください。";

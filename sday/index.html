@@ -180,7 +180,9 @@
   function yen(n){ return n.toLocaleString("ja-JP") + "円"; }
   // 値段はふつうに出し、ボタンには値段も無料も付けない（2026-11-27。いまは支払いの仕組みができるまで0円のまま）
   function price(n){ return yen(n); }
-  function payBtn(n, verb){ return verb; }
+  // 支払いになるときは、ボタンで支払いと分かるようにする（値段は枠に出し、ボタンには入れない・12/6 てつさん指示）
+  var PAY_VERB = { "決める": "支払って登録する", "相談する": "支払って相談する", "はじめる": "支払ってはじめる" };
+  function payBtn(n, verb){ return (ST && ST.paid && PAY_VERB[verb]) || verb; }
 
   var S = load("sday_s") || (local ? qs.get("s") : null);
   if (!S) {
@@ -402,7 +404,11 @@
     var ul = el("ul"); lines.forEach(function(x){ ul.appendChild(el("li", null, x)); }); b.appendChild(ul);
     v.appendChild(b);
     v.appendChild(el("p", "note", "日付の変更・削除・一覧を見るのは無料です。"));
-    if (ST.paid) v.appendChild(el("p", "note", "お支払いは、登録したクレジットカードで行います。"));
+    // 申し込みの最後の画面（特商法 第12条の6）：支払いの時期と方法・取り消し（届く時期は上の一覧）
+    if (ST.paid) {
+      v.appendChild(el("p", "note", "お支払い：登録したクレジットカードで、いまお支払い"));
+      v.appendChild(el("p", "note", "デジタルコンテンツのため、お支払いのあとの取り消し・返金はできません。"));
+    }
     else if (ST.can_pay && !ST.free) v.appendChild(el("p", "test", "いまは試験中のため、実際の請求はありません。"));
   }
   function nameOf(){ var o = ST.kinds.options[W.kind]; return (W.name || "").trim() || o.short; }
