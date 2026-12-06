@@ -29,6 +29,7 @@
   label{display:block;font-size:15px;font-weight:700;margin:14px 0 4px}
   .field{height:50px;border:1.5px solid var(--frame);border-radius:12px;padding:13px 12px;background:#fff}
   .field.focus{outline:2px solid var(--gold)}
+  input.field::placeholder{color:var(--off)}
   input.field{display:block;width:100%;min-width:0;font-size:17px;line-height:normal;color:var(--ink);-webkit-appearance:none;appearance:none}
   .row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
   .go{display:block;width:100%;min-height:54px;border-radius:999px;border:none;background:var(--btn-gold);color:var(--ink);font-size:18px;font-weight:700;margin-top:20px;cursor:pointer}
@@ -61,7 +62,7 @@
       <div><label>セキュリティコード</label><div class="field" id="cvc"></div></div>
     </div>
     <label for="cname">カードの名義（ローマ字）</label>
-    <input class="field" id="cname" type="text" autocomplete="cc-name" autocapitalize="characters" placeholder="TARO YAMADA">
+    <input class="field" id="cname" type="text" autocomplete="cc-name" autocapitalize="characters" placeholder="例：TARO YAMADA">
     <label for="cmail">メールアドレス</label>
     <input class="field" id="cmail" type="email" autocomplete="email" inputmode="email">
     <p class="note">名義とメールアドレスは、カード会社の本人確認（3Dセキュア）のために使います。</p>
