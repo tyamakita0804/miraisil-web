@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>プレミアムプラン | 今日の運勢 AIミライ</title>
+<title>会員プラン | 今日の運勢 AIミライ</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/liff-theme/ivory-gold.css">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-  /* プレミアムプランの申し込み・解約（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
+  /* 会員プランの申し込み・解約（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
      申し込みの最後の画面（特商法 第12条の6）：値段・支払いの時期と方法・自動更新・始まる時期・解約の方法と返金を出す。
      ボタンには値段を入れず、支払いと分かる言葉にする（12/6 てつさん指示）。 */
   *{box-sizing:border-box;margin:0;padding:0}
@@ -36,7 +36,7 @@
   .go:disabled,.ghost:disabled{opacity:.5}
   .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
   .ok{font-size:20px;font-weight:700;text-align:center;margin:4px 0 8px}
-  .chat{display:block;text-align:center;margin-top:18px;font-size:15px;color:var(--gold-text)}
+  .chat{display:block;text-align:center;margin:18px auto 0;max-width:320px;padding:14px;border-radius:999px;background:#06C755;color:#fff;font-weight:700;text-decoration:none;font-size:17px}   /* 12/7 ほかの画面と同じ緑の大きなボタン */
   .fatal{text-align:center;padding:30px 10px}
   .fatal h2{font-size:20px;margin-bottom:8px}
 </style>
@@ -46,7 +46,7 @@
   <div class="head">
     <img src="/start/img/mirai.png" alt="ミライ">
     <div>
-      <h1>プレミアムプラン</h1>
+      <h1>会員プラン</h1>
       <div class="sub" id="sub">読み込んでいます…</div>
     </div>
   </div>
@@ -157,20 +157,20 @@
       show("join");
       if (!ST.has_card) {
         $("jgo").hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL;
-        err("jerr", "お支払いには、クレジットカードの登録が必要です。登録したあと、トークの「プレミアム会員登録」からもう一度お進みください。");
+        err("jerr", "お支払いには、クレジットカードの登録が必要です。登録したあと、トークの「会員登録」からもう一度お進みください。");
       }
       return;
     }
     show("member");
     $("mcancel").hidden = $("mundo").hidden = $("mcard").hidden = true;
     if (ST.status === "active") {
-      $("mtext").textContent = "プレミアムプランをご利用中です。次のお支払いは" + ST.next + "です（月額" + ST.price + "円・税込）。";
+      $("mtext").textContent = "会員プランをご利用中です。次のお支払いは" + ST.next + "です（月額" + ST.price + "円・税込）。";
       $("mcancel").hidden = false;
     } else if (ST.status === "canceling") {
       $("mtext").textContent = "解約の手続きが済んでいます。" + ST.next + "までご利用いただけます。それ以降のお支払いはありません。";
       $("mundo").hidden = false;
     } else if (ST.status === "paused") {
-      $("mtext").textContent = "毎月のお支払いができなかったため、プレミアムプランをお休みしています。お支払いに使うカードを変更すると、その場でお支払いして再開します。";
+      $("mtext").textContent = "毎月のお支払いができなかったため、会員プランをお休みしています。お支払いに使うカードを変更すると、その場でお支払いして再開します。";
       $("mcard").hidden = false; $("mcard").href = CARD_URL; $("mcancel").hidden = false;
     }
   }
@@ -196,7 +196,7 @@
       b.disabled = false;
       if (e && e.message === "login") return;
       if (e && e.code === "pay_nocard") { b.hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL; return; }
-      if (e && e.code === "already") { err("jerr", "すでにプレミアムプランをご利用中です。"); return; }
+      if (e && e.code === "already") { err("jerr", "すでに会員プランをご利用中です。"); return; }
       if (e && e.code === "pay_limit") { err("jerr", "今日はこれ以上お支払いできません。明日またお試しください。"); return; }
       if (e && e.code === "tds") { err("jerr", "カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。"); return; }
       err("jerr", ERR);
@@ -207,7 +207,7 @@
   $("mcancel").addEventListener("click", function(){
     show("confirm");
     $("ctext").textContent = ST.status === "paused"
-      ? "解約すると、プレミアムプランはすぐに終わります。これ以降のお支払いはありません。"
+      ? "解約すると、会員プランはすぐに終わります。これ以降のお支払いはありません。"
       : "解約しても、" + ST.next + "まではご利用いただけます。それ以降のお支払いはありません。日割りの返金はしません。";
   });
   $("cback").addEventListener("click", function(){ render(); });
@@ -215,7 +215,7 @@
     var b = this; b.disabled = true;
     api("/plan/api/cancel").then(function(j){
       show("done"); $("dtitle").textContent = "解約しました";
-      $("dtext").textContent = j.until ? (j.until + "までご利用いただけます。これ以降のお支払いはありません。") : "プレミアムプランを終了しました。これ以降のお支払いはありません。";
+      $("dtext").textContent = j.until ? (j.until + "までご利用いただけます。これ以降のお支払いはありません。") : "会員プランを終了しました。これ以降のお支払いはありません。";
     }).catch(function(e){ b.disabled = false; if (e && e.message === "login") return; render(); err("merr", "うまくいきませんでした。時間をおいてお試しください。"); });
   });
   $("mundo").addEventListener("click", function(){
