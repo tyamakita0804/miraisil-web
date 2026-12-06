@@ -202,18 +202,33 @@
   }
   function iso(y, m, d){ return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d; }
 
+  function isExtra(key){ return (M.extra || []).indexOf(key) >= 0; }
+  // 移れる月：ふだんの範囲の月と、日付指定で買った日のある月（その間の、選べる日の無い月は飛ばす）
+  function navTo(step){
+    if (!M.start || !M.end) return null;
+    var list = [], ym = M.start.slice(0, 7);
+    while (ym <= M.end.slice(0, 7)) { list.push(ym); ym = ymAdd(ym, 1); }
+    (M.extra_months || []).forEach(function(x){ if (list.indexOf(x) < 0) list.push(x); });
+    list.sort();
+    var i = list.indexOf(M.month);
+    if (i < 0) return null;
+    var j = i + step;
+    return j >= 0 && j < list.length ? list[j] : null;
+  }
+
   function drawMonth(){
     var p = M.month.split("-"), y = +p[0], m = +p[1];
     $("ym").textContent = y + "年" + m + "月";
-    $("prev").disabled = !M.start || M.month <= M.start.slice(0, 7);
-    $("next").disabled = !M.end || M.month >= M.end.slice(0, 7);
+    $("prev").disabled = !navTo(-1);
+    $("next").disabled = !navTo(1);
     var g = $("grid"); g.innerHTML = "";
     WD.forEach(function(w, i){ g.appendChild(el("div", "wd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""), w)); });
     var first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
     for (var i = 0; i < first; i++) g.appendChild(el("div", "day blank"));
     $("splegend").hidden = !Object.keys(M.special || {}).length;
     for (var d = 1; d <= days; d++) {
-      var key = iso(y, m, d), ok = key >= M.start && key <= M.end;
+      // 日付指定で買った日（M.extra）は、ふだんの範囲の外でも選べる（11/28 てつさん決定・12/6）
+      var key = iso(y, m, d), ok = (key >= M.start && key <= M.end) || isExtra(key);
       var sp = (M.special || {})[key];
       var b = el("button", "day" + (ok ? "" : " off") + (M.recorded[key] ? " done" : "") + (sp ? " sp" : "") + (key === selDate ? " sel" : ""), String(d));
       b.type = "button";
@@ -343,11 +358,11 @@
     });
   }
 
-  $("prev").addEventListener("click", function(){ loadMonth(ymAdd(M.month, -1)); });
-  $("next").addEventListener("click", function(){ loadMonth(ymAdd(M.month, 1)); });
+  $("prev").addEventListener("click", function(){ var t = navTo(-1); if (t) loadMonth(t); });
+  $("next").addEventListener("click", function(){ var t = navTo(1); if (t) loadMonth(t); });
   // 朝のカードなどから日付つきで開いたとき（/review/?d=YYYY-MM-DD）は、その日を選んだ状態で始める
   loadMonth(D0 ? D0.slice(0, 7) : "").then(function(){
-    if (D0 && M && M.start && D0 >= M.start && D0 <= M.end) openDay(D0);
+    if (D0 && M && M.start && ((D0 >= M.start && D0 <= M.end) || isExtra(D0))) openDay(D0);
   }).catch(function(e){ if (String(e.message) !== "login") fatal("ひらけませんでした。", "少し待ってから、もう一度お試しください。"); });
 })();
 </script>
