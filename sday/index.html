@@ -157,7 +157,11 @@
               covered: "その日の分は、もう始めてあります。", chosen: "この相談からは、もう日を決めてあります。",
               text: "うまく作れませんでした。もう一度お試しください（お支払いは不要です）。",
               timeout: "時間がかかりすぎました。もう一度お試しください（お支払いは不要です）。",
-              natal: "生年月日が登録されていないため相談できません。" };
+              natal: "生年月日が登録されていないため相談できません。",
+              pay_limit: "今日はこれ以上お支払いできません。明日またお試しください。",
+              pay_card: "お支払いができませんでした。時間をおいてお試しください。",
+              pay_state: "お支払いができませんでした。時間をおいてお試しください。",
+              tds: "カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。" };
 
   function $(id){ return document.getElementById(id); }
   function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -193,7 +197,41 @@
         return r.json().then(function(j){ if (!r.ok) { var e = new Error(j.error || ("http " + r.status)); e.code = j.error; throw e; } return j; });
       });
   }
-  function fail(e){ if (String(e.message) === "login") return; toast(ERR[e.code] || "うまくいきませんでした。もう一度お試しください。"); }
+  function fail(e){
+    if (String(e.message) === "login") return;
+    if (e.code === "pay_nocard") { noCard(); return; }
+    toast(ERR[e.code] || "うまくいきませんでした。もう一度お試しください。");
+  }
+
+  // ── お支払い（PAY.JP・2026-12-06）。3-Dセキュアが要るときだけ payjp.js を読み込み、本人確認の枠を開いてから同じ申し込みをもう一度送る ──
+  var CARD_URL = "https://liff.line.me/2010604081-ZArs25u8?card=1";
+  function loadPayjp(){
+    return new Promise(function(ok, ng){
+      if (window.Payjp) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.pay.jp/v2/pay.js";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("payjs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function payApi(path, body){
+    return api(path, body).then(function(j){
+      if (j.status !== "tds") return j;
+      return loadPayjp().then(function(){
+        return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
+      }).then(function(){
+        var b2 = {}; for (var k in body) if (k !== "s") b2[k] = body[k];
+        b2.charge_id = j.charge_id;
+        return api(path, b2);
+      }, function(){ var e = new Error("tds"); e.code = "tds"; throw e; });
+    });
+  }
+  function noCard(){
+    var v = screen(); backTo(v, home, "一覧へ");
+    v.appendChild(el("p", "q", "お支払いのカードを登録してください"));
+    v.appendChild(el("p", "note", "お支払いには、クレジットカードの登録が必要です。登録したあと、もう一度お申し込みください。"));
+    var a = el("a", "btn gold", "カードを登録する"); a.href = CARD_URL; a.style.display = "block"; a.style.textAlign = "center"; a.style.textDecoration = "none";
+    v.appendChild(a);
+  }
 
   var ST = null, W = {}, POLL = null;   // W：いま決めている内容（kind・name・date・dates・day_id）
   function screen(){ clearTimeout(POLL); var v = $("view"); v.innerHTML = ""; window.scrollTo(0, 0); return v; }
@@ -364,7 +402,8 @@
     var ul = el("ul"); lines.forEach(function(x){ ul.appendChild(el("li", null, x)); }); b.appendChild(ul);
     v.appendChild(b);
     v.appendChild(el("p", "note", "日付の変更・削除・一覧を見るのは無料です。"));
-    if (ST.can_pay && !ST.free) v.appendChild(el("p", "test", "いまは試験中のため、実際の請求はありません。"));
+    if (ST.paid) v.appendChild(el("p", "note", "お支払いは、登録したクレジットカードで行います。"));
+    else if (ST.can_pay && !ST.free) v.appendChild(el("p", "test", "いまは試験中のため、実際の請求はありません。"));
   }
   function nameOf(){ var o = ST.kinds.options[W.kind]; return (W.name || "").trim() || o.short; }
   function confirmFixed(){
@@ -375,7 +414,7 @@
          ["📌 30日前からカウントダウン（朝のカード）", "🌙 30日前から、その日の運勢に合わせた過ごし方をミライが伝える（最後の7日は毎日）"].concat(o.yearly ? ["🎂 毎年の日は、次のその日まで"] : []));
     v.appendChild(btn("btn gold", payBtn(ST.prices.fixed, "決める"), function(){
       var b = this; b.disabled = true;
-      api("/sday/api/register", { category: W.kind, date: W.date, name: W.name || "" }).then(function(j){ ST = j.state; done(j.done); })
+      payApi("/sday/api/register", { category: W.kind, date: W.date, name: W.name || "" }).then(function(j){ ST = j.state; done(j.done); })
         .catch(function(e){ b.disabled = false; fail(e); });
     }));
   }
@@ -391,7 +430,7 @@
     v.appendChild(btn("btn gold", payBtn(price, "相談する"), function(){
       var b = this; b.disabled = true;
       var body = re ? { day_id: W.day_id, dates: W.dates } : { category: W.kind, dates: W.dates };
-      api("/sday/api/consult", body).then(function(j){ showConsult(j.consult); }).catch(function(e){ b.disabled = false; fail(e); });
+      payApi("/sday/api/consult", body).then(function(j){ showConsult(j.consult); }).catch(function(e){ b.disabled = false; fail(e); });
     }));
   }
   function confirmRenew(it){
@@ -401,7 +440,7 @@
          ["📌 次のその日の30日前からカウントダウン（朝のカード）", "🌙 30日前から、その日の運勢に合わせた過ごし方をミライが伝える（最後の7日は毎日）", "自動で更新されることはありません"]);
     v.appendChild(btn("btn gold", payBtn(ST.prices.renew, "はじめる"), function(){
       var b = this; b.disabled = true;
-      api("/sday/api/renew", { id: it.id }).then(function(j){ ST = j.state; done(j.done); }).catch(function(e){ b.disabled = false; fail(e); });
+      payApi("/sday/api/renew", { id: it.id }).then(function(j){ ST = j.state; done(j.done); }).catch(function(e){ b.disabled = false; fail(e); });
     }));
   }
 
