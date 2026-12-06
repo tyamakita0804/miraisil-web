@@ -76,6 +76,7 @@
   .bill ul{list-style:none;margin-top:8px}
   .bill li{font-size:15px;margin-top:4px}
   .note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+  .near{font-size:15px;font-weight:700;color:var(--gold-deep);margin:12px 0 0;line-height:1.6}
   .test{font-size:13px;color:var(--gold-text);background:var(--cream-tint);border-radius:10px;padding:8px 10px;margin-top:10px}
   .think{text-align:center;padding:40px 8px}
   /* 作っている間の絵は /liff-theme/mirai-loader.css（5か所で共通・12/2） */
@@ -176,6 +177,15 @@
   }
   $("tochat").addEventListener("click", function(ev){ ev.preventDefault(); closeToChat(); });
   function iso(y, m, d){ return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d; }
+  // 届く回数（12/6 てつさん指示）：カウントダウンは30日前から当日まで毎朝。30日より近い日は、確認の画面に回数を出す。
+  // 朝7時より前なら今日の朝の分も入る（special_days.deliveries と同じ数え方）
+  function nextYear(s){ var p = s.split("-"); var y = +p[0] + 1, m = +p[1], d = +p[2]; if (m === 2 && d === 29 && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) d = 28; return iso(y, m, d); }
+  function daysTo(s){ var a = ST.today.split("-"), b = s.split("-"); return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000); }
+  function nearText(s){
+    var d = daysTo(s); if (d < 1 || d > 30) return "";
+    var n = d + (ST.before_morning ? 1 : 0); if (n > 30) return "";
+    return "この日まで" + d + "日のため、お届けは" + n + "回です（30日前からのお届けは、31日より先の日でそろいます）";
+  }
   function jdate(s){ var p = s.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + "月" + (+p[2]) + "日（" + WD[d.getDay()] + "）"; }
   function yen(n){ return n.toLocaleString("ja-JP") + "円"; }
   // 値段はふつうに出し、ボタンには値段も無料も付けない（2026-11-27。いまは支払いの仕組みができるまで0円のまま）
@@ -388,7 +398,7 @@
     var C = ST.consult;
     v.appendChild(el("div", "step", W.day_id ? "相談し直す" : "3 / 3"));
     v.appendChild(el("p", "q", "候補の日を選んでください"));
-    v.appendChild(el("p", "lead", C.min_days + "〜" + C.max_days + "日まで選べます（今日から90日以内）。ミライがあなたの星の配置で比べて、いちばん良い日を選びます。"));
+    v.appendChild(el("p", "lead", C.min_days + "〜" + C.max_days + "日まで選べます（明日から90日以内）。ミライがあなたの星の配置で比べて、いちばん良い日を選びます。"));
     W.dates = W.dates || [];
     var shown = el("p", "picked"), nx = btn("btn", "確認へ", function(){ confirmConsult(); });
     function upd(){ shown.textContent = W.dates.length ? ("選んだ日：" + W.dates.length + "日") : ""; nx.disabled = W.dates.length < C.min_days; }
@@ -397,11 +407,12 @@
   }
 
   // ── 確認画面（金額と中身）──
-  function bill(v, what, name, price, lines){
+  function bill(v, what, name, price, lines, near){
     var b = el("div", "bill");
     b.appendChild(el("div", "what", what)); b.appendChild(el("div", "name", name));
     var pr = el("div", "price", yen(price)); pr.appendChild(el("small", null, "（税込・1回だけのお支払い）")); b.appendChild(pr);
     var ul = el("ul"); lines.forEach(function(x){ ul.appendChild(el("li", null, x)); }); b.appendChild(ul);
+    if (near) b.appendChild(el("p", "near", near));
     v.appendChild(b);
     v.appendChild(el("p", "note", "日付の変更・削除・一覧を見るのは無料です。"));
     // 申し込みの最後の画面（特商法 第12条の6）：支払いの時期と方法・取り消し（届く時期は上の一覧）
@@ -417,7 +428,9 @@
     v.appendChild(el("p", "q", "この内容で決めますか？"));
     var o = ST.kinds.options[W.kind];
     bill(v, o.icon + " " + o.label + "・" + jdate(W.date), nameOf(), ST.prices.fixed,
-         ["📌 30日前からカウントダウン（朝のカード）", "🌙 30日前から、その日の運勢に合わせた過ごし方をミライが伝える（最後の7日は毎日）"].concat(o.yearly ? ["🎂 毎年の日は、次のその日まで"] : []));
+         ["📌 30日前からカウントダウン（朝のカード）", "🌙 30日前から、その日の運勢に合わせた過ごし方をミライが伝える（最後の7日は毎日）"].concat(o.yearly ? ["🎂 毎年の日は、次のその日まで"] : []),
+         // 毎年の日で今年のその日が今日なら、来年のその日までの分（今日の分は届けられないため・12/6）
+         (o.yearly && W.date === ST.today) ? ("今年のその日は今日のため、来年の" + jdate(nextYear(W.date)) + "までの分として登録します。") : nearText(W.date));
     v.appendChild(btn("btn gold", payBtn(ST.prices.fixed, "決める"), function(){
       var b = this; b.disabled = true;
       payApi("/sday/api/register", { category: W.kind, date: W.date, name: W.name || "" }).then(function(j){ ST = j.state; done(j.done); })
@@ -443,7 +456,8 @@
     var v = screen(); backTo(v, home, "一覧へ");
     v.appendChild(el("p", "q", "今年も準備を始めますか？"));
     bill(v, it.icon + " " + it.label + "・次は" + jdate(it.next), it.display, ST.prices.renew,
-         ["📌 次のその日の30日前からカウントダウン（朝のカード）", "🌙 30日前から、その日の運勢に合わせた過ごし方をミライが伝える（最後の7日は毎日）", "自動で更新されることはありません"]);
+         ["📌 次のその日の30日前からカウントダウン（朝のカード）", "🌙 30日前から、その日の運勢に合わせた過ごし方をミライが伝える（最後の7日は毎日）", "自動で更新されることはありません"],
+         nearText(it.next));
     v.appendChild(btn("btn gold", payBtn(ST.prices.renew, "はじめる"), function(){
       var b = this; b.disabled = true;
       payApi("/sday/api/renew", { id: it.id }).then(function(j){ ST = j.state; done(j.done); }).catch(function(e){ b.disabled = false; fail(e); });
