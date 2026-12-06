@@ -217,7 +217,7 @@
       .then(function(r) { if (!r.ok) throw new Error("login " + r.status); return r.json(); })
       .then(function(j) {
         try { sessionStorage.setItem("kantei_s", j.s); sessionStorage.removeItem("kantei_redir"); } catch (e) {}
-        location.replace("/kantei/");
+        goScreen("/kantei/");
       })
       .catch(function() {
         startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。トークで「面談を再開」と送ると、トークで続けることもできます。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
@@ -240,7 +240,7 @@
       .then(function(j) {
         try { sessionStorage.setItem("review_s", j.s); sessionStorage.removeItem("review_redir"); } catch (e) {}
         var d = getParam("d");   // 朝のカードの「昨日の運勢、どうだった？」などから日付つきで来たとき
-        location.replace("/review/" + (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? "?d=" + d : ""));
+        goScreen("/review/" + (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? "?d=" + d : ""));
       })
       .catch(function(e) {
         if (e && e.closed) {
@@ -270,7 +270,7 @@
         if (getParam("new")) q.push("new=1");
         if (getParam("menu")) q.push("menu=1");   // メニューのボタンから（0件ならすぐ登録の流れ・2026-11-25）
         if (/^\d+$/.test(getParam("renew") || "")) q.push("renew=" + getParam("renew"));
-        location.replace("/sday/" + (q.length ? "?" + q.join("&") : ""));
+        goScreen("/sday/" + (q.length ? "?" + q.join("&") : ""));
       })
       .catch(function(e) {
         if (e && e.members) { membersOnly("大切な日を登録する", e.price); return; }
@@ -283,6 +283,10 @@
   }
 
   // ── 日付指定 あなたの運勢（2026-11-25）────────────────
+  // 画面へ移るときは毎回いちばん新しいページを読ませる（12/6：iPhone の LINE の中で、日付指定の画面の
+  // 上の値段が 11/28 より前の「1日 300円」のまま出た。LINE の中のブラウザが古い控えを使い続けたと見られる）
+  function goScreen(u) { location.replace(u + (u.indexOf("?") >= 0 ? "&" : "?") + "v=" + Date.now()); }
+
   // ?future=1 のとき、大切な日と同じく LINE ログインのあとアクセストークンを検証してもらい、通行証を受け取って /future/ を開く。
   // 会員だけの機能を、会員でない人が開いたとき（2026-11-25）。［会員登録へ進む］はトークに「プレミアム会員登録」を送る
   function membersOnly(name, price) {
@@ -307,7 +311,7 @@
       })
       .then(function(j) {
         try { sessionStorage.setItem("future_s", j.s); sessionStorage.removeItem("future_redir"); } catch (e) {}
-        location.replace(pair ? "/future/?pair=1" : "/future/");
+        goScreen(pair ? "/future/?pair=1" : "/future/");
       })
       .catch(function(e) {
         if (e && e.members) { membersOnly(fname, e.price); return; }
@@ -333,7 +337,7 @@
       })
       .then(function(j) {
         try { sessionStorage.setItem("card_s", j.s); sessionStorage.removeItem("card_redir"); } catch (e) {}
-        location.replace("/card/");
+        goScreen("/card/");
       })
       .catch(function(e) {
         if (e && e.closed) {
@@ -358,7 +362,7 @@
       })
       .then(function(j) {
         try { sessionStorage.setItem("pay_s", j.s); sessionStorage.removeItem("pay_redir"); } catch (e) {}
-        location.replace("/pay/?p=" + encodeURIComponent(p));
+        goScreen("/pay/?p=" + encodeURIComponent(p));
       })
       .catch(function(e) {
         if (e && e.closed) {
@@ -382,7 +386,7 @@
       })
       .then(function(j) {
         try { sessionStorage.setItem("plan_s", j.s); sessionStorage.removeItem("plan_redir"); } catch (e) {}
-        location.replace("/plan/");
+        goScreen("/plan/");
       })
       .catch(function(e) {
         if (e && e.closed) {
