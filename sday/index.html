@@ -400,7 +400,7 @@
   function bill(v, what, name, price, lines){
     var b = el("div", "bill");
     b.appendChild(el("div", "what", what)); b.appendChild(el("div", "name", name));
-    var pr = el("div", "price", yen(price)); pr.appendChild(el("small", null, "（1回だけのお支払い）")); b.appendChild(pr);
+    var pr = el("div", "price", yen(price)); pr.appendChild(el("small", null, "（税込・1回だけのお支払い）")); b.appendChild(pr);
     var ul = el("ul"); lines.forEach(function(x){ ul.appendChild(el("li", null, x)); }); b.appendChild(ul);
     v.appendChild(b);
     v.appendChild(el("p", "note", "日付の変更・削除・一覧を見るのは無料です。"));
