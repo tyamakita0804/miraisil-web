@@ -282,7 +282,7 @@
       });
   }
 
-  // ── 日付指定 あなたの運勢（2026-11-25）────────────────
+  // ── あの日のあなたの運勢（2026-11-25）────────────────
   // 画面へ移るときは毎回いちばん新しいページを読ませる（12/6：iPhone の LINE の中で、日付指定の画面の
   // 上の値段が 11/28 より前の「1日 300円」のまま出た。LINE の中のブラウザが古い控えを使い続けたと見られる）
   function goScreen(u) { location.replace(u + (u.indexOf("?") >= 0 ? "&" : "?") + "v=" + Date.now()); }
@@ -298,9 +298,9 @@
 
   var FUTURE_LOGIN_API = "https://miraisil-webhook.onrender.com/future/api/login";
   function handleFuture() {
-    // ?pair=1 は「日付指定 ふたりの相性」（2026-11-28）。同じカレンダーの画面を、ふたり用の形で開く
+    // ?pair=1 は「あの日のふたりの相性」（2026-11-28）。同じカレンダーの画面を、ふたり用の形で開く
     var pair = !!getParam("pair");
-    var fname = pair ? "日付指定 ふたりの相性" : "日付指定 あなたの運勢";
+    var fname = pair ? "あの日のふたりの相性" : "あの日のあなたの運勢";
     startView("カレンダーをひらいています…", "");
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     fetch(FUTURE_LOGIN_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_token: liff.getAccessToken(), src: getParam("src") || "", pair: pair }) })
