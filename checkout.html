@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>決済ページへ移動中... | miraisil</title>
+  <title>今日の運勢 AIミライ</title>
+  <!-- 12/7：トークに送ったリンクの見出し（共有したときに出る文）に「エラー」などが出ないように -->
+  <meta name="description" content="LINE の中で開く、今日の運勢 AIミライの画面です。">
+  <meta property="og:title" content="今日の運勢 AIミライ">
+  <meta property="og:description" content="LINE の中で開く、今日の運勢 AIミライの画面です。">
+  <meta property="og:image" content="https://miraisil.jp/ogp.png">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root {
@@ -89,14 +94,14 @@
   <!-- ローディング表示 -->
   <div id="state-loading">
     <div class="spinner"></div>
-    <h2>決済ページへ移動しています...</h2>
+    <h2>ひらいています…</h2>
     <p class="sub">しばらくお待ちください</p>
   </div>
 
   <!-- エラー表示 -->
   <div id="state-error" style="display:none;">
     <p class="error-icon">⚠️</p>
-    <h2>エラーが発生しました</h2>
+    <h2>うまくひらけませんでした</h2>
     <p class="sub" id="error-detail">LINEとの連携に失敗しました。</p>
     <a class="btn-line" href="https://line.me/R/ti/p/@768invlu">
       LINEで登録する

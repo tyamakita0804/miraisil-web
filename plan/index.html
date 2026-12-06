@@ -89,6 +89,8 @@
   <div id="done" class="card" hidden>
     <p class="ok" id="dtitle"></p>
     <p class="lead" id="dtext"></p>
+    <!-- 12/7 てつさん指示：解約したあとも、期限までは取り消せる -->
+    <button class="ghost" id="dundo" type="button" hidden>解約を取り消す</button>
   </div>
 
   <div id="fatal" class="fatal" hidden>
@@ -216,13 +218,16 @@
     api("/plan/api/cancel").then(function(j){
       show("done"); $("dtitle").textContent = "解約しました";
       $("dtext").textContent = j.until ? (j.until + "までご利用いただけます。これ以降のお支払いはありません。") : "会員プランを終了しました。これ以降のお支払いはありません。";
+      $("dundo").hidden = !j.until;
     }).catch(function(e){ b.disabled = false; if (e && e.message === "login") return; render(); err("merr", "うまくいきませんでした。時間をおいてお試しください。"); });
   });
-  $("mundo").addEventListener("click", function(){
+  function undo(){
     var b = this; b.disabled = true;
     api("/plan/api/undo").then(function(){ return api("/plan/api/state"); }).then(function(j){ ST = j; render(); })
-      .catch(function(e){ b.disabled = false; if (e && e.message === "login") return; err("merr", "うまくいきませんでした。時間をおいてお試しください。"); });
-  });
+      .catch(function(e){ b.disabled = false; if (e && e.message === "login") return; render(); err("merr", "うまくいきませんでした。時間をおいてお試しください。"); });
+  }
+  $("mundo").addEventListener("click", undo);
+  $("dundo").addEventListener("click", undo);
 })();
 </script>
 </body>
