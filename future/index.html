@@ -77,6 +77,7 @@
   .dlg .dn{font-size:14px;color:var(--muted);margin:0 2px 14px}
   .go{display:block;width:100%;min-height:52px;border:none;border-radius:999px;background:var(--btn-gold);color:var(--ink);font-weight:700;font-size:16px;line-height:1.4;padding:8px 14px;cursor:pointer}
   .go:disabled{opacity:.5}
+  .dp{font-size:15px;font-weight:700;color:var(--gold-deep);text-align:center;margin:-4px 0 12px}
   .cancel{display:block;width:100%;margin-top:8px;min-height:44px;border:none;background:none;color:var(--gold-text);font-size:15px;cursor:pointer}
 
   /* 押したあと */
@@ -254,8 +255,11 @@
     box.appendChild(el("p", "dn", PAIR ? (again ? "前に見た日なので、もう一度無料でお届けします。" : "この日のふたりの相性を、朝と同じカードでトークに届けます。")
                                        : (again ? "前に見た日です。そのときの運勢を、もう一度トークに届けます。"
                                                 : "この日の運勢を、朝と同じカードでトークに届けます。")));
-    var b = el("button", "go", PAIR ? (again ? "もう一度見る" : "ふたりの相性を見る")
-                                    : (again ? "この日の運勢をもう一度見る" : (+d.slice(0, 4)) + "年" + (+d.slice(5, 7)) + "月" + (+d.slice(8, 10)) + "日の運勢を見る"));
+    // 払うのは新しく見る日だけ（前に見た日は払わない）。PAY.JP の支払いを始めるまでは free（2026-12-06）
+    var pay = !again && ST && ST.free === false;
+    if (pay) box.appendChild(el("p", "dp", ST.price + "円（税込）・登録したカードでお支払い"));
+    var b = el("button", "go", PAIR ? (again ? "もう一度見る" : (pay ? ST.price + "円でふたりの相性を見る" : "ふたりの相性を見る"))
+                                    : (again ? "この日の運勢をもう一度見る" : (pay ? ST.price + "円で" : "") + (+d.slice(0, 4)) + "年" + (+d.slice(5, 7)) + "月" + (+d.slice(8, 10)) + "日の運勢を見る"));
     var c = el("button", "cancel", "やめる"); b.type = c.type = "button";
     function close(){ if (bg.parentNode) document.body.removeChild(bg); sel = null; draw(); }
     c.addEventListener("click", close);
@@ -283,8 +287,38 @@
     document.body.appendChild(w);
   }
 
-  function order(d, close){
-    (PAIR ? api("/future/api/pair/order", { partner: PT.id, date: d }) : api("/future/api/order", { date: d })).then(function(j){
+  // ── お支払い（PAY.JP・2026-12-06）。3-Dセキュアが要るときだけ payjp.js を読み込み、本人確認の枠を開く ──
+  var CARD_URL = "https://liff.line.me/2010604081-ZArs25u8?card=1";
+  function loadPayjp(){
+    return new Promise(function(ok, ng){
+      if (window.Payjp) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.pay.jp/v2/pay.js";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("payjs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function noCard(){
+    var bg = el("div", "dlg-bg"), box = el("div", "dlg");
+    box.appendChild(el("p", "dt", "お支払いのカードを登録してください"));
+    box.appendChild(el("p", "dn", "お支払いには、クレジットカードの登録が必要です。登録したあと、もう一度日付を選んでください。"));
+    var a = el("a", "go", "カードを登録する"); a.href = CARD_URL; a.style.textAlign = "center"; a.style.textDecoration = "none";
+    var c = el("button", "cancel", "やめる"); c.type = "button";
+    c.addEventListener("click", function(){ document.body.removeChild(bg); });
+    box.appendChild(a); box.appendChild(c); bg.appendChild(box); document.body.appendChild(bg);
+  }
+
+  function order(d, close, chargeId){
+    var body = PAIR ? { partner: PT.id, date: d } : { date: d };
+    if (chargeId) body.charge_id = chargeId;
+    (PAIR ? api("/future/api/pair/order", body) : api("/future/api/order", body)).then(function(j){
+      if (j.status === "tds") {
+        // カード会社の本人確認（3Dセキュア）。終わったら、同じ支払いの番号でもう一度頼む（結果はサーバーが確かめる）
+        return loadPayjp().then(function(){
+          return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
+        }).then(function(){ order(d, close, j.charge_id); }, function(){
+          close(); toast("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。");
+        });
+      }
       close();
       if (j.status === "sent") waitView("トークに届けました", "トークでご覧ください。");
       else if (j.status === "busy") waitView("ミライが星を読んでいます。トークに届けます", (PAIR ? "この日のふたりの相性" : "この日の運勢") + "は、いま作っています。できあがったらトークに届きます。");
@@ -297,6 +331,9 @@
       if (e.code === "range") toast("その日は選べません。" + rangeText());
       else if (e.code === "ephemeris") toast("いまは運勢を計算できない状態です。時間をおいてもう一度お試しください。");
       else if (e.code === "rate") toast("たくさん選ばれたため、しばらく時間をおいてからお試しください。");
+      else if (e.code === "pay_nocard") noCard();
+      else if (e.code === "pay_limit") toast("今日はこれ以上お支払いできません。明日またお試しください。");
+      else if (e.code === "pay_card" || e.code === "pay_state") toast("お支払いができませんでした。時間をおいてお試しください。");
       else toast("うまく届けられませんでした。もう一度お試しください。");
     });
   }
@@ -336,7 +373,7 @@
   }
   function pick(p){
     PT = p; seen = {}; (p.seen || []).forEach(function(x){ seen[x] = true; });
-    ST = { today: PS.today, start: p.start, end: p.end, birthdate: null, price: PS.price };
+    ST = { today: PS.today, start: p.start, end: p.end, birthdate: null, price: PS.price, free: PS.free };
     $("plist").hidden = true; $("pform").hidden = true;
     $("pwho").hidden = false; $("pwho").textContent = p.label + "との相性";
     $("prepick").hidden = false; $("tobd").hidden = true;
