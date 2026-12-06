@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>お支払いのカード | 今日の運勢 AIミライ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/liff-theme/ivory-gold.css">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://js.pay.jp/v2/pay.js"></script>
+<style>
+  /* お支払いのカードの登録・変更（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
+     カードの番号・期限・コードは PAY.JP の入力欄（payjp.js）に入れ、こちらのサーバーには届かない。
+     名義・メールアドレスは 3-Dセキュア（カード会社の本人確認）のために PAY.JP へ渡すだけで、こちらには届かない。 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.7;min-height:100vh}
+  button,input{font-family:inherit;font-size:inherit;color:inherit}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+  .head{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .head img{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 12px rgba(90,70,30,.2);flex:none}
+  .head h1{font-size:22px;color:var(--ink);line-height:1.4}
+  .head .sub{font-size:14px;color:var(--gold-text);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--frame);border-radius:18px;padding:18px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .lead{font-size:16px;margin-bottom:6px}
+  .note{font-size:13px;color:var(--muted);margin-top:8px}
+  label{display:block;font-size:15px;font-weight:700;margin:14px 0 4px}
+  .field{height:50px;border:1.5px solid var(--frame);border-radius:12px;padding:13px 12px;background:#fff}
+  .field.focus{outline:2px solid var(--gold)}
+  input.field{display:block;width:100%;min-width:0;font-size:17px;line-height:normal;color:var(--ink);-webkit-appearance:none;appearance:none}
+  .row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+  .go{display:block;width:100%;min-height:54px;border-radius:999px;border:none;background:var(--btn-gold);color:var(--ink);font-size:18px;font-weight:700;margin-top:20px;cursor:pointer}
+  .go:disabled{opacity:.5}
+  .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
+  .safe{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:14px}
+  .done{text-align:center}
+  .done .big{font-size:20px;font-weight:700;margin:6px 0 8px}
+  .chat{display:block;text-align:center;margin-top:18px;font-size:15px;color:var(--gold-text)}
+  .fatal{text-align:center;padding:30px 10px}
+  .fatal h2{font-size:20px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="head">
+    <img src="/start/img/mirai.png" alt="ミライ">
+    <div>
+      <h1 id="title">お支払いのカード</h1>
+      <div class="sub" id="sub">読み込んでいます…</div>
+    </div>
+  </div>
+
+  <div id="form" class="card" hidden>
+    <p class="lead" id="lead">お支払いに使うクレジットカードを登録します。</p>
+    <label>カード番号</label>
+    <div class="field" id="number"></div>
+    <div class="row">
+      <div><label>有効期限</label><div class="field" id="expiry"></div></div>
+      <div><label>セキュリティコード</label><div class="field" id="cvc"></div></div>
+    </div>
+    <label for="cname">カードの名義（ローマ字）</label>
+    <input class="field" id="cname" type="text" autocomplete="cc-name" autocapitalize="characters" placeholder="TARO YAMADA">
+    <label for="cmail">メールアドレス</label>
+    <input class="field" id="cmail" type="email" autocomplete="email" inputmode="email">
+    <p class="note">名義とメールアドレスは、カード会社の本人確認（3Dセキュア）のために使います。</p>
+    <div class="err" id="err" hidden></div>
+    <button class="go" id="go" type="button">このカードを登録する</button>
+    <p class="safe">🔒 <span>カードの情報は、決済代行の PAY.JP に直接送られます。ミライの運営には届かず、保存もしません。登録のときに、カード会社の本人確認の画面が出ることがあります。</span></p>
+  </div>
+
+  <div id="done" class="card done" hidden>
+    <p class="big" id="dtitle">カードを登録しました</p>
+    <p class="lead">登録したことを、LINE のトークでもお知らせしました。</p>
+  </div>
+
+  <div id="fatal" class="fatal" hidden>
+    <h2 id="ftitle"></h2>
+    <p id="ftext"></p>
+  </div>
+
+  <a class="chat" id="tochat" href="https://line.me/R/oaMessage/%40768invlu/">トークに戻る</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LIFF_URL = "https://liff.line.me/2010604081-ZArs25u8?card=1";
+  var CHAT_URL = "https://line.me/R/oaMessage/%40768invlu/";
+  var API = "https://miraisil-webhook.onrender.com";
+  var ERR = "カードを登録できませんでした。時間をおいてお試しください。";   // どこが違うかは出さない（payjp_guard.CARD_ERROR_TEXT と同じ）
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var qs = new URLSearchParams(location.search);
+  if (local && qs.get("api")) API = qs.get("api");
+
+  function $(id){ return document.getElementById(id); }
+  function store(k, v){ try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function fatal(t, s){ $("form").hidden = true; $("fatal").hidden = false; $("ftitle").textContent = t; $("ftext").textContent = s || ""; $("sub").textContent = ""; }
+  function showErr(t){ var e = $("err"); e.textContent = t; e.hidden = false; }
+  function inClient(){ try { return !!(window.liff && liff.isInClient && liff.isInClient()); } catch (e) { return false; } }
+  $("tochat").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (inClient()) { try { liff.closeWindow(); setTimeout(function(){ location.href = CHAT_URL; }, 800); return; } catch (e) {} }
+    location.href = CHAT_URL;
+  });
+
+  var S = load("card_s") || (local ? qs.get("s") : null);
+  if (!S) {
+    var t = +(load("card_redir") || 0);
+    if (Date.now() - t > 20000) { store("card_redir", String(Date.now())); location.replace(LIFF_URL); }
+    else fatal("LINEとの連携ができませんでした。", "LINEのトークから、もう一度開いてください。");
+    return;
+  }
+
+  function api(path, body){
+    body = body || {}; body.s = S;
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function(r){
+        if (r.status === 401) { store("card_s", null); location.replace(LIFF_URL); throw new Error("login"); }
+        return r.json().then(function(j){ if (!r.ok) { var e = new Error(j.error || ("http " + r.status)); e.code = j.error; throw e; } return j; });
+      });
+  }
+
+  var payjp, number;
+  var LOCKED = "しばらくのあいだ、カードの登録をお休みしています。24時間ほどたってから、もう一度お試しください。";
+
+  api("/card/api/state").then(function(st){
+    if (st.locked) { fatal("カードの登録をお休みしています", LOCKED); return; }
+    if (st.has_card) {
+      $("title").textContent = "お支払いのカードの変更";
+      $("lead").textContent = "お支払いに使うカードを、新しいカードに変更します。今のカードは削除されます。";
+      $("go").textContent = "このカードに変更する";
+      $("dtitle").textContent = "カードを変更しました";
+    }
+    $("sub").textContent = "今日の運勢 AIミライ";
+    payjp = Payjp(st.pk, { threeDSecureWorkflow: "iframe" });
+    var els = payjp.elements();
+    var style = { base: { color: "#2B2418", fontSize: "17px", "::placeholder": { color: "#b3a991" } }, invalid: { color: "#9a4b3c" } };
+    number = els.create("cardNumber", { style: style });
+    var expiry = els.create("cardExpiry", { style: style });
+    var cvc = els.create("cardCvc", { style: style });
+    number.mount("#number"); expiry.mount("#expiry"); cvc.mount("#cvc");
+    $("form").hidden = false;
+  }).catch(function(e){
+    if (e && e.code === "closed") { fatal("準備中です", "カードの登録は、いま準備しています。もうしばらくお待ちください。"); return; }
+    if (e && e.message === "login") return;
+    fatal("うまくひらけませんでした", "少し待ってから、もう一度お試しください。");
+  });
+
+  $("go").addEventListener("click", function(){
+    var name = $("cname").value.trim(), mail = $("cmail").value.trim();
+    $("err").hidden = true;
+    if (!/^[A-Za-z][A-Za-z .'-]{1,44}$/.test(name)) { showErr("カードの名義を、カードに書かれているとおりローマ字で入れてください。"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { showErr("メールアドレスを入れてください。"); return; }
+    $("go").disabled = true;
+    payjp.createToken(number, { three_d_secure: true, card: { name: name.toUpperCase(), email: mail } })
+      .then(function(res){
+        // 作れなかったときも知らせる（失敗の回数に数える・中身は送らない）
+        return api("/card/api/register", { token: res.error ? "" : res.id });
+      })
+      .then(function(){ $("form").hidden = true; $("done").hidden = false; })
+      .catch(function(e){
+        $("go").disabled = false;
+        if (e && e.code === "locked") { fatal("カードの登録をお休みしています", LOCKED); return; }
+        if (e && e.message === "login") return;
+        showErr(ERR);
+      });
+  });
+})();
+</script>
+</body>
+</html>
