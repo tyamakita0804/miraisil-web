@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>お支払い | 今日の運勢 AIミライ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/liff-theme/ivory-gold.css">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  /* ミライからの鑑定書のお支払い（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
+     お支払いは登録したカードで。鑑定書は毎回、カード会社の本人確認（3Dセキュア）を通す。 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.7;min-height:100vh}
+  button{font-family:inherit;font-size:inherit;color:inherit}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+  .head{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .head img{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 12px rgba(90,70,30,.2);flex:none}
+  .head h1{font-size:22px;color:var(--ink);line-height:1.4}
+  .head .sub{font-size:14px;color:var(--gold-text);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--frame);border-radius:18px;padding:18px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .name{font-size:20px;font-weight:700}
+  .price{font-size:30px;font-weight:800;color:var(--gold-deep);margin:6px 0 2px}
+  .price small{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+  .desc{font-size:15px;margin-top:8px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .go{display:block;width:100%;min-height:54px;border-radius:999px;border:none;background:var(--btn-gold);color:var(--ink);font-size:18px;font-weight:700;margin-top:16px;cursor:pointer;text-align:center;text-decoration:none;line-height:54px}
+  .go:disabled{opacity:.5}
+  .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
+  .done{text-align:center}
+  .done .big{font-size:20px;font-weight:700;margin:6px 0 8px}
+  .chat{display:block;text-align:center;margin-top:18px;font-size:15px;color:var(--gold-text)}
+  .fatal{text-align:center;padding:30px 10px}
+  .fatal h2{font-size:20px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="head">
+    <img src="/start/img/mirai.png" alt="ミライ">
+    <div>
+      <h1>ミライからの鑑定書</h1>
+      <div class="sub" id="sub">読み込んでいます…</div>
+    </div>
+  </div>
+
+  <div id="buy" class="card" hidden>
+    <p class="name" id="name"></p>
+    <p class="price"><span id="price"></span><small>（税込・買い切り）</small></p>
+    <p class="desc" id="desc"></p>
+    <p class="note" id="how">お支払いは、登録したクレジットカードで行います。お支払いのときに、カード会社の本人確認の画面が出ます。</p>
+    <div class="err" id="err" hidden></div>
+    <button class="go" id="go" type="button"></button>
+    <a class="go" id="tocard" hidden>カードを登録する</a>
+    <p class="note">デジタルコンテンツのため、お支払いのあとの取り消しはできません。面談を始める前で、お買い上げから30日以内なら、返金または期限の延長に応じます。</p>
+  </div>
+
+  <div id="done" class="card done" hidden>
+    <p class="big">お支払いが完了しました</p>
+    <p>LINE のトークに、面談の始め方をお送りしました。</p>
+  </div>
+
+  <div id="fatal" class="fatal" hidden>
+    <h2 id="ftitle"></h2>
+    <p id="ftext"></p>
+  </div>
+
+  <a class="chat" id="tochat" href="https://line.me/R/oaMessage/%40768invlu/">トークに戻る</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var qs = new URLSearchParams(location.search);
+  var P = (qs.get("p") || "").toUpperCase();
+  var LIFF_URL = "https://liff.line.me/2010604081-ZArs25u8?pay=kantei&p=" + encodeURIComponent(P);
+  var CARD_URL = "https://liff.line.me/2010604081-ZArs25u8?card=1";
+  var CHAT_URL = "https://line.me/R/oaMessage/%40768invlu/";
+  var API = "https://miraisil-webhook.onrender.com";
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local && qs.get("api")) API = qs.get("api");
+  var ERR = "お支払いができませんでした。時間をおいてお試しください。";
+
+  function $(id){ return document.getElementById(id); }
+  function store(k, v){ try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function fatal(t, s){ $("buy").hidden = true; $("fatal").hidden = false; $("ftitle").textContent = t; $("ftext").textContent = s || ""; $("sub").textContent = ""; }
+  function showErr(t){ var e = $("err"); e.textContent = t; e.hidden = false; }
+  function inClient(){ try { return !!(window.liff && liff.isInClient && liff.isInClient()); } catch (e) { return false; } }
+  $("tochat").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (inClient()) { try { liff.closeWindow(); setTimeout(function(){ location.href = CHAT_URL; }, 800); return; } catch (e) {} }
+    location.href = CHAT_URL;
+  });
+
+  var S = load("pay_s") || (local ? qs.get("s") : null);
+  if (!S) {
+    var t = +(load("pay_redir") || 0);
+    if (Date.now() - t > 20000) { store("pay_redir", String(Date.now())); location.replace(LIFF_URL); }
+    else fatal("LINEとの連携ができませんでした。", "LINEのトークから、もう一度開いてください。");
+    return;
+  }
+  function api(path, body){
+    body = body || {}; body.s = S; body.p = P;
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function(r){
+        if (r.status === 401) { store("pay_s", null); location.replace(LIFF_URL); throw new Error("login"); }
+        return r.json().then(function(j){ if (!r.ok) { var e = new Error(j.error || ("http " + r.status)); e.code = j.error; throw e; } return j; });
+      });
+  }
+  function loadPayjp(){
+    return new Promise(function(ok, ng){
+      if (window.Payjp) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.pay.jp/v2/pay.js";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("payjs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  var BUSY = "進行中の鑑定があります。新しく購入せず、トークの「面談を再開」からお続けください。";
+
+  api("/pay/api/state").then(function(st){
+    $("sub").textContent = "今日の運勢 AIミライ";
+    $("name").textContent = st.name;
+    $("price").textContent = st.price.toLocaleString("ja-JP") + "円";
+    $("desc").textContent = st.desc;
+    $("buy").hidden = false;
+    if (st.busy) { $("go").hidden = true; showErr(BUSY); return; }
+    if (st.free) { $("how").textContent = "運営の方は、お支払いなしで始められます。"; $("go").textContent = "鑑定をはじめる"; return; }
+    $("go").textContent = st.price.toLocaleString("ja-JP") + "円を支払う";
+    if (!st.has_card) {
+      $("go").hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL;
+      $("how").textContent = "お支払いには、クレジットカードの登録が必要です。登録したあと、トークのカードからもう一度お進みください。";
+    }
+  }).catch(function(e){
+    if (e && e.code === "closed") { fatal("準備中です", "いまはこちらでお支払いできません。もうしばらくお待ちください。"); return; }
+    if (e && e.code === "product") { fatal("ページが見つかりません", "トークのカードから、もう一度開いてください。"); return; }
+    if (e && e.message === "login") return;
+    fatal("うまくひらけませんでした", "少し待ってから、もう一度お試しください。");
+  });
+
+  function finish(){ $("buy").hidden = true; $("done").hidden = false; }
+  $("go").addEventListener("click", function(){
+    var b = this; b.disabled = true; $("err").hidden = true;
+    api("/pay/api/kantei").then(function(j){
+      if (j.status !== "tds") return j;
+      return loadPayjp().then(function(){
+        return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
+      }).then(function(){ return api("/pay/api/kantei", { charge_id: j.charge_id }); },
+              function(){ var e = new Error("tds"); e.code = "tds"; throw e; });
+    }).then(finish).catch(function(e){
+      b.disabled = false;
+      if (e && e.message === "login") return;
+      if (e && e.code === "busy") { b.hidden = true; showErr(BUSY); return; }
+      if (e && e.code === "pay_nocard") { b.hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL; return; }
+      if (e && e.code === "pay_limit") { showErr("今日はこれ以上お支払いできません。明日またお試しください。"); return; }
+      if (e && e.code === "tds") { showErr("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。"); return; }
+      showErr(ERR);
+    });
+  });
+})();
+</script>
+</body>
+</html>
