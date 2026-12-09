@@ -238,7 +238,7 @@
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     fetch(REVIEW_LOGIN_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_token: liff.getAccessToken(), src: getParam("src") || "" }) })
       .then(function(r) {
-        if (r.status === 403) { var e = new Error("closed"); e.closed = true; throw e; }
+        if (r.status === 403) return r.json().catch(function(){ return {}; }).then(function(b){ var e = new Error("closed"); e.closed = true; e.members = b.error === "members"; throw e; });
         if (!r.ok) throw new Error("login " + r.status);
         return r.json();
       })
@@ -248,6 +248,7 @@
         goScreen("/review/" + (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? "?d=" + d : ""));
       })
       .catch(function(e) {
+        if (e && e.members) { membersOnly("運勢を振り返る", ""); return; }   // 12/21 から：会員でない人（12/9）
         if (e && e.closed) {
           startView("準備中です", "運勢の振り返りの新しい画面は、まだお使いいただけません。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
           return;
