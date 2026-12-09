@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>料金プラン | 今日の運勢</title>
-  <meta name="description" content="「今日の運勢」の料金プラン。無料とPremium（月額490円）。ご登録から14日間はPremium全機能が無料。カード登録不要・自動で課金されません。日付指定・大切な日・鑑定書は別料金。">
+  <meta name="description" content="「今日の運勢」の料金プラン。会員プラン（月額490円）。ご登録から14日間は会員の機能がぜんぶ無料。カード登録不要・自動で課金されません。あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金。">
   <style>
     :root {
       --ink:    #2a2723;
@@ -67,11 +67,11 @@
 
     /* ── Plans grid ── */
     .plans {
-      max-width: 640px;
+      max-width: 400px;   /* 2026-11-28 無料プランをやめて1枚にしたので、中央に1列 */
       margin: 0 auto 80px;
       padding: 0 20px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -259,63 +259,37 @@
 
 <div class="page-hero">
   <p class="label">Pricing Plans</p>
-  <h1>あなたに合った<br>プランを選んでください</h1>
-  <p>ご登録から14日間は、Premiumの全機能が無料。<br>カード登録不要・自動で課金されません。続けたい方だけ、月額490円（税込）でお申し込みいただけます。日付指定・大切な日・鑑定書は別料金です。</p>
+  <h1>まずは14日間、<br>無料でお試しください</h1>
+  <p>ご登録から14日間は、会員の機能がぜんぶ無料。<br>カード登録不要・自動で課金されません。15日目からは、会員登録（月額490円・税込）をした方だけがご利用いただけます。あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金です。</p>
 </div>
 
 <div class="plans">
 
-  <!-- 無料プラン -->
-  <div class="plan-card">
-    <p class="plan-name">Free</p>
-    <p class="plan-price">¥0<span class="unit">/月</span></p>
-    <!-- 2026-09-14: 「毎朝7時に届く」を削除。無料プランへの定期配信は行っていない
-         （朝配信cronは --tier=premium。無料はメニューから読むプル型）。
-         提供していない機能を無料プランの提供内容として掲げていたため実態に合わせた。 -->
-    <p class="plan-tagline">まずは、その日の運勢を読むことから</p>
-    <hr class="divider">
-    <ul class="feature-list">
-      <li><span class="check">✓</span> メニューからいつでも今日の運勢を読める</li>
-      <li><span class="check">✓</span> 総合運＋好調な運の解説</li>
-      <li><span class="check">✓</span> 相性ランキング1位の星座</li>
-      <li><span class="dash">—</span> 毎朝7時に自動で届く</li>
-      <li><span class="dash">—</span> 7つの運すべての解説と対処法</li>
-      <li><span class="dash">—</span> 相性ランキング12星座＋関わり方のヒント</li>
-      <li><span class="dash">—</span> ふたりの相性（お相手5人まで登録）</li>
-      <li><span class="dash">—</span> AIのミライと運勢を振り返る対話</li>
-      <li><span class="dash">—</span> 生年月日で読むあなた専用のメッセージ</li>
-    </ul>
-    <a class="btn-plan free" href="https://miraisil.jp/start/">無料ではじめる</a>
-  </div>
+  <!-- 無料プランは 2026-11-28 にやめた（14日間のお試しのあとは会員のみ・てつさん決定） -->
 
-  <!-- プレミアムプラン -->
+  <!-- 会員プラン -->
   <div class="plan-card featured">
-    <p class="plan-name">Premium</p>
+    <p class="plan-name">会員プラン</p>
     <p class="plan-price" data-price-jpy="490">¥490<span class="unit">/月</span></p>
     <p class="plan-price-note">税込・1日あたり約16円</p>
     <p class="plan-trial">ご登録から14日間無料でお試し</p>
     <p class="plan-tagline">記録を重ねて、あなた専用に育つ</p>
     <hr class="divider">
     <ul class="feature-list">
-      <li><span class="check">✓</span> メニューからいつでも今日の運勢を読める</li>
-      <li><span class="check">✓</span> 総合運＋好調な運の解説</li>
-      <li><span class="check">✓</span> 相性ランキング1位の星座</li>
-      <li><span class="check">✓</span> <strong>毎朝7時に自動で届く</strong></li>
-      <li><span class="check">✓</span> <strong>7つの運すべての解説と対処法</strong></li>
-      <li><span class="check">✓</span> <strong>相性ランキング12星座＋関わり方のヒント</strong></li>
-      <li><span class="check">✓</span> <strong>ふたりの相性（お相手5人まで登録）</strong></li>
-      <li><span class="check">✓</span> <strong>AIのミライと運勢を振り返る対話</strong></li>
-      <li><span class="check">✓</span> <strong>生年月日で読むあなた専用のメッセージ</strong></li>
+      <!-- サービスサイト・LP1 とそろえる（12/6 てつさん指示） -->
+      <li><span class="check">✓</span> <strong>毎朝7時に届く、あなた専用の運勢のカード</strong></li>
+      <li><span class="check">✓</span> <strong>ミライにできごとを話せる</strong></li>
+      <li><span class="check">✓</span> <strong>振り返るほど、点数があなたに合っていく</strong></li>
     </ul>
     <a class="btn-plan" href="https://miraisil.jp/start/">はじめる（14日間無料）</a>
-    <p class="plan-price-note" style="margin-top:10px">すでにLINEでご登録の方は、トーク画面で「プレミアム会員」と送ると、お申し込みページをご案内します。</p>
+    <p class="plan-price-note" style="margin-top:10px">すでにLINEでご登録の方は、トーク画面で「会員登録」と送ると、お申し込みページをご案内します。</p>
   </div>
 
 </div>
 
 <div class="note">
   <p>
-    ご登録から<strong>14日間はPremiumの全機能を無料</strong>でお使いいただけます（カード登録・お申し込み不要）。<strong>期間が終わっても自動で課金されることはなく、無料版に切り替わります。</strong>日付指定・大切な日・鑑定書は別料金です。<br>
+    ご登録から<strong>14日間は会員の機能をぜんぶ無料</strong>でお使いいただけます（カード登録・お申し込み不要）。<strong>期間が終わっても自動で課金されることはありません。15日目からは、会員登録をした方だけがご利用いただけます（毎朝の配信とメニューの機能は止まります）。</strong>あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金です。<br>
     続けたい方だけ、月額490円（税込）でお申し込みいただけます。お申し込みの時点で初回のご請求となり、以後は毎月自動的に更新されます。<br>
     解約はいつでも可能です。LINEで「解約」とメッセージを送ると、解約手続きページをご案内します。解約後も、その請求期間の末日まではご利用いただけます（日割りでの返金は行っておりません）。<br>
     <a href="/tokushoho.html">特定商取引法に基づく表記</a>　<a href="/privacy-policy.html">プライバシーポリシー</a>
