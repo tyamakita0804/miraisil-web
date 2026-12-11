@@ -267,10 +267,11 @@
       var bill = el("div", "bill");
       var pr = el("div", "pr", ST.price.toLocaleString("ja-JP") + "円"); pr.appendChild(el("small", null, "（税込・1日分）")); bill.appendChild(pr);
       var ul = el("ul");
-      ["お支払い：クレジットカード。次の Stripe のお支払いの画面でカードを入れ、カード会社の本人確認（3Dセキュア）をします",
-       "お届け：お支払いの画面から戻ると、1分ほどで LINE のトークに届きます",
+      ["お支払い：登録したクレジットカードで。カード会社が求めたときは、本人確認（3Dセキュア）の画面が出ます。カードの登録がまだの方は、次の画面でカードを入れていただきます",
+       "お届け：1分ほどで LINE のトークに届きます",
        "ご請求：LINE のトークに届けた時点で確定します。届けられなかったときは取り消すので、料金はかかりません",
-       "デジタルコンテンツのため、お届けのあとの取り消し・返金はできません"
+       "デジタルコンテンツのため、お届けのあとの取り消し・返金はできません",
+       "カードを変えるときは、トークで「カードの変更」と送ってください"
       ].forEach(function(x){ ul.appendChild(el("li", null, x)); });
       bill.appendChild(ul); box.appendChild(bill);
     }
@@ -324,6 +325,19 @@
     box.appendChild(a); box.appendChild(c); bg.appendChild(box); document.body.appendChild(bg);
   }
 
+  // ── 保存したカードの支払いで、カード会社が本人確認を求めたとき（2026-12-11）。Stripe.js の handleNextAction で 3-Dセキュアの画面を出す ──
+  function loadStripe(){
+    return new Promise(function(ok, ng){
+      if (window.Stripe) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.stripe.com/v3/";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("stripejs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function nextAction(j){   // 通れば resolve、やめた・通らなければ reject
+    return loadStripe().then(function(){ return Stripe(j.pk).handleNextAction({ clientSecret: j.client_secret }); })
+      .then(function(r){ if (r && r.error) throw r.error; return r; });
+  }
   // ── お支払い（Stripe・2026-12-11）。支払いの画面へ移り、払い終わって ?cs= で戻ってきたら、同じ日を支払いの番号を付けてもう一度頼む ──
   var PAYKEY = PAIR ? "future_pay_pair" : "future_pay";
   function toCheckout(d, url){
@@ -331,7 +345,7 @@
     location.href = url;
   }
   function resumePay(){
-    var cs = qs.get("cs"), cancel = qs.get("paycancel"), raw = load(PAYKEY);
+    var cs = qs.get("cs") || qs.get("payment_intent"), cancel = qs.get("paycancel"), raw = load(PAYKEY);   // payment_intent＝本人確認のページから戻った
     if (cs || cancel) { try { history.replaceState(null, "", location.pathname + (PAIR ? "?pair=1" : "")); } catch (e) {} }
     if (cancel) { store(PAYKEY, null); toast("お支払いをやめました。料金はかかりません。"); return; }
     if (!cs || !raw) return;
@@ -350,6 +364,13 @@
     if (chargeId) body.charge_id = chargeId;
     (PAIR ? api("/future/api/pair/order", body) : api("/future/api/order", body)).then(function(j){
       if (j.status === "checkout") { close(); toCheckout(d, j.url); return; }
+      if (j.status === "action") {
+        // 登録したカードで払うとき、カード会社が本人確認を求めた。終わったら、同じ支払いの番号でもう一度頼む（結果はサーバーが確かめる）
+        if (!j.pk && j.url) { close(); toCheckout(d, j.url); return; }   // 公開鍵が無いときは Stripe の本人確認のページへ
+        return nextAction(j).then(function(){ order(d, close, j.charge_id); }, function(){
+          close(); toast("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。");
+        });
+      }
       if (j.status === "tds") {
         // カード会社の本人確認（3Dセキュア）。終わったら、同じ支払いの番号でもう一度頼む（結果はサーバーが確かめる）
         return loadPayjp().then(function(){

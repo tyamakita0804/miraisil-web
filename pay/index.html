@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/liff-theme/ivory-gold.css">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-  /* ミライからの鑑定書のお支払い（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
+  /* ミライからの鑑定書のお支払い（2026-12-06・PAY.JP → 2026-12-11 Stripe・登録したカードで）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
      お支払いは登録したカードで。鑑定書は毎回、カード会社の本人確認（3Dセキュア）を通す。 */
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -57,6 +57,7 @@
     <a class="go" id="tocard" hidden>カードを登録する</a>
     <p class="note">お届け：面談（ご購入から30日以内）が終わったあと、鑑定書の閲覧用のURLを LINE のトークにお届けします。</p>
     <p class="note">デジタルコンテンツのため、お支払いのあとの取り消しはできません。面談を始める前で、お買い上げから30日以内なら、返金または期限の延長に応じます。</p>
+    <p class="note" id="cardnote" hidden>カードを変えるときは、トークで「カードの変更」と送ってください。</p>
   </div>
 
   <div id="done" class="card done" hidden>
@@ -120,6 +121,18 @@
       document.head.appendChild(sc);
     });
   }
+  // ── Stripe（2026-12-11）：登録したカードで払う。カード会社が本人確認を求めたら handleNextAction。カードが無い人だけ Stripe の画面へ ──
+  function loadStripe(){
+    return new Promise(function(ok, ng){
+      if (window.Stripe) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.stripe.com/v3/";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("stripejs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function toStripe(url){ store("pay_k", P); location.href = url; return new Promise(function(){}); }
+  var BACK = qs.get("cs") || qs.get("payment_intent"), CANCELED = qs.get("paycancel");
+  if (BACK || CANCELED) { try { history.replaceState(null, "", location.pathname + "?p=" + encodeURIComponent(P)); } catch (e) {} }
   var BUSY = "進行中の鑑定があります。新しく購入せず、トークの「面談を再開」からお続けください。";
 
   api("/pay/api/state").then(function(st){
@@ -128,9 +141,19 @@
     $("price").textContent = st.price.toLocaleString("ja-JP") + "円";
     $("desc").textContent = st.desc;
     $("buy").hidden = false;
+    if (BACK && load("pay_k") === P) {   // Stripe の画面から戻った：同じ番号でもう一度頼んで、面談を始める
+      store("pay_k", null); $("go").hidden = true; $("how").textContent = "お支払いを確かめています…";
+      api("/pay/api/kantei", { charge_id: BACK }).then(finish).catch(function(e){ $("go").hidden = false; $("how").textContent = ""; showFail(e); });
+      return;
+    }
+    if (CANCELED) { store("pay_k", null); showErr("お支払いをやめました。料金はかかりません。"); }
     if (st.busy) { $("go").hidden = true; showErr(BUSY); return; }
     if (st.free) { $("how").textContent = "運営の方は、お支払いなしで始められます。"; $("go").textContent = "鑑定をはじめる"; return; }
     $("go").textContent = "支払って申し込む";   // 値段は枠に大きく出し、ボタンには入れない（12/6 てつさん指示）
+    if (st.stripe) {
+      $("how").textContent = "お支払い：登録したクレジットカードで、いまお支払い。お支払いのときに、カード会社の本人確認（3Dセキュア）を行います。カードの登録がまだの方は、次の画面でカードを入れていただきます。";
+      $("cardnote").hidden = false;
+    }
     if (!st.has_card) {
       $("go").hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL;
       $("how").textContent = "お支払いには、クレジットカードの登録が必要です。登録したあと、トークのカードからもう一度お進みください。";
@@ -146,6 +169,14 @@
   $("go").addEventListener("click", function(){
     var b = this; b.disabled = true; $("err").hidden = true;
     api("/pay/api/kantei").then(function(j){
+      if (j.status === "checkout") return toStripe(j.url);
+      if (j.status === "action") {
+        if (!j.pk && j.url) return toStripe(j.url);
+        return loadStripe().then(function(){ return Stripe(j.pk).handleNextAction({ clientSecret: j.client_secret }); })
+          .then(function(r){ if (r && r.error) throw r.error; return api("/pay/api/kantei", { charge_id: j.charge_id }); },
+                function(){ var e = new Error("tds"); e.code = "tds"; throw e; })
+          .catch(function(e){ if (e && (e.code === "tds" || e.type)) { var x = new Error("tds"); x.code = "tds"; throw x; } throw e; });
+      }
       if (j.status !== "tds") return j;
       return loadPayjp().then(function(){
         return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
@@ -153,14 +184,17 @@
               function(){ var e = new Error("tds"); e.code = "tds"; throw e; });
     }).then(finish).catch(function(e){
       b.disabled = false;
+      showFail(e);
+    });
+  });
+  function showFail(e){
       if (e && e.message === "login") return;
-      if (e && e.code === "busy") { b.hidden = true; showErr(BUSY); return; }
-      if (e && e.code === "pay_nocard") { b.hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL; return; }
+      if (e && e.code === "busy") { $("go").hidden = true; showErr(BUSY); return; }
+      if (e && e.code === "pay_nocard") { $("go").hidden = true; $("tocard").hidden = false; $("tocard").href = CARD_URL; return; }
       if (e && e.code === "pay_limit") { showErr("今日はこれ以上お支払いできません。明日またお試しください。"); return; }
       if (e && e.code === "tds") { showErr("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。"); return; }
       showErr(ERR);
-    });
-  });
+  }
 })();
 </script>
 </body>

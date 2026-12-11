@@ -226,6 +226,19 @@
       document.head.appendChild(sc);
     });
   }
+  // ── 保存したカードの支払いで、カード会社が本人確認を求めたとき（2026-12-11）。Stripe.js の handleNextAction で 3-Dセキュアの画面を出す ──
+  function loadStripe(){
+    return new Promise(function(ok, ng){
+      if (window.Stripe) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.stripe.com/v3/";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("stripejs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function nextAction(j){   // 通れば resolve、やめた・通らなければ reject
+    return loadStripe().then(function(){ return Stripe(j.pk).handleNextAction({ clientSecret: j.client_secret }); })
+      .then(function(r){ if (r && r.error) throw r.error; return r; });
+  }
   // ── お支払い（Stripe・2026-12-11）。支払いの画面へ移り、払い終わって ?cs= で戻ってきたら、同じ申し込みを支払いの番号を付けてもう一度送る ──
   function toCheckout(path, body, url){
     var b2 = {}; for (var k in body) if (k !== "s" && k !== "charge_id") b2[k] = body[k];
@@ -234,7 +247,7 @@
     return new Promise(function(){});   // 画面が移るので、このあとは何もしない
   }
   function resumePay(){
-    var cs = qs.get("cs"), cancel = qs.get("paycancel"), raw = load("sday_pay");
+    var cs = qs.get("cs") || qs.get("payment_intent"), cancel = qs.get("paycancel"), raw = load("sday_pay");   // payment_intent＝本人確認のページから戻った
     if (cs || cancel) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
     if (cancel) { store("sday_pay", null); toast("お支払いをやめました。料金はかかりません。"); return false; }
     if (!cs || !raw) return false;
@@ -252,6 +265,14 @@
   function payApi(path, body){
     return api(path, body).then(function(j){
       if (j.status === "checkout") return toCheckout(path, body, j.url);
+      if (j.status === "action") {   // 登録したカードで、カード会社が本人確認を求めた（2026-12-11）
+        if (!j.pk && j.url) return toCheckout(path, body, j.url);
+        return nextAction(j).then(function(){
+          var b3 = {}; for (var k in body) if (k !== "s") b3[k] = body[k];
+          b3.charge_id = j.charge_id;
+          return api(path, b3);
+        }, function(){ var e = new Error("tds"); e.code = "tds"; throw e; });
+      }
       if (j.status !== "tds") return j;
       return loadPayjp().then(function(){
         return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
@@ -442,7 +463,8 @@
     v.appendChild(el("p", "note", "日付の変更・削除・一覧を見るのは無料です。"));
     // 申し込みの最後の画面（特商法 第12条の6）：支払いの時期と方法・取り消し（届く時期は上の一覧）
     if (ST.paid) {
-      v.appendChild(el("p", "note", "お支払い：クレジットカード。次の Stripe のお支払いの画面でカードを入れ、カード会社の本人確認（3Dセキュア）をして、その場でお支払い。お支払いの画面から戻ると登録が済みます"));
+      v.appendChild(el("p", "note", "お支払い：登録したクレジットカードで、その場でお支払い。カード会社が求めたときは、本人確認（3Dセキュア）の画面が出ます。カードの登録がまだの方は、次の画面でカードを入れていただきます。"));
+      v.appendChild(el("p", "note", "カードを変えるときは、トークで「カードの変更」と送ってください。"));
       v.appendChild(el("p", "note", "デジタルコンテンツのため、お支払いのあとの取り消し・返金はできません。"));
     }
     else if (ST.can_pay && !ST.free) v.appendChild(el("p", "test", "いまは試験中のため、実際の請求はありません。"));
