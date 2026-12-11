@@ -162,6 +162,7 @@
               pay_limit: "今日はこれ以上お支払いできません。明日またお試しください。",
               pay_card: "お支払いができませんでした。時間をおいてお試しください。",
               pay_state: "お支払いができませんでした。時間をおいてお試しください。",
+              pay_checkout: "お支払いの画面をひらけませんでした。時間をおいてお試しください。",
               tds: "カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。" };
 
   function $(id){ return document.getElementById(id); }
@@ -225,8 +226,32 @@
       document.head.appendChild(sc);
     });
   }
+  // ── お支払い（Stripe・2026-12-11）。支払いの画面へ移り、払い終わって ?cs= で戻ってきたら、同じ申し込みを支払いの番号を付けてもう一度送る ──
+  function toCheckout(path, body, url){
+    var b2 = {}; for (var k in body) if (k !== "s" && k !== "charge_id") b2[k] = body[k];
+    store("sday_pay", JSON.stringify({ path: path, body: b2, w: W }));
+    location.href = url;
+    return new Promise(function(){});   // 画面が移るので、このあとは何もしない
+  }
+  function resumePay(){
+    var cs = qs.get("cs"), cancel = qs.get("paycancel"), raw = load("sday_pay");
+    if (cs || cancel) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+    if (cancel) { store("sday_pay", null); toast("お支払いをやめました。料金はかかりません。"); return false; }
+    if (!cs || !raw) return false;
+    store("sday_pay", null);
+    var p; try { p = JSON.parse(raw); } catch (e) { return false; }
+    if (p.w) W = p.w;
+    var b2 = p.body || {}; b2.charge_id = cs;
+    var v = screen(); v.appendChild(el("p", "lead", "お支払いを確かめています…"));
+    api(p.path, b2).then(function(j){
+      if (p.path === "/sday/api/consult") showConsult(j.consult);
+      else { ST = j.state; setSub(); done(j.done); }
+    }).catch(function(e){ home(); fail(e); });
+    return true;
+  }
   function payApi(path, body){
     return api(path, body).then(function(j){
+      if (j.status === "checkout") return toCheckout(path, body, j.url);
       if (j.status !== "tds") return j;
       return loadPayjp().then(function(){
         return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
@@ -548,6 +573,7 @@
   // ── はじめ ──
   api("/sday/api/state").then(function(j){
     ST = j; setSub();
+    if (resumePay()) return;
     var L = j.consult && j.consult.latest;
     var rid = qs.get("renew"), it = rid && j.items.filter(function(x){ return String(x.id) === rid && !x.covered; })[0];
     if (L) { W = { kind: L.category, day_id: L.day_id }; showConsult(L); }

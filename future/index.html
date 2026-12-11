@@ -323,10 +323,32 @@
     box.appendChild(a); box.appendChild(c); bg.appendChild(box); document.body.appendChild(bg);
   }
 
+  // ── お支払い（Stripe・2026-12-11）。支払いの画面へ移り、払い終わって ?cs= で戻ってきたら、同じ日を支払いの番号を付けてもう一度頼む ──
+  var PAYKEY = PAIR ? "future_pay_pair" : "future_pay";
+  function toCheckout(d, url){
+    store(PAYKEY, JSON.stringify({ d: d, partner: PAIR && PT ? PT.id : null }));
+    location.href = url;
+  }
+  function resumePay(){
+    var cs = qs.get("cs"), cancel = qs.get("paycancel"), raw = load(PAYKEY);
+    if (cs || cancel) { try { history.replaceState(null, "", location.pathname + (PAIR ? "?pair=1" : "")); } catch (e) {} }
+    if (cancel) { store(PAYKEY, null); toast("お支払いをやめました。料金はかかりません。"); return; }
+    if (!cs || !raw) return;
+    store(PAYKEY, null);
+    var p; try { p = JSON.parse(raw); } catch (e) { return; }
+    if (PAIR) {
+      var hit = (PS.partners || []).filter(function(x){ return String(x.id) === String(p.partner); })[0];
+      if (!hit) return;
+      pick(hit);
+    }
+    order(p.d, function(){}, cs);
+  }
+
   function order(d, close, chargeId){
     var body = PAIR ? { partner: PT.id, date: d } : { date: d };
     if (chargeId) body.charge_id = chargeId;
     (PAIR ? api("/future/api/pair/order", body) : api("/future/api/order", body)).then(function(j){
+      if (j.status === "checkout") { close(); toCheckout(d, j.url); return; }
       if (j.status === "tds") {
         // カード会社の本人確認（3Dセキュア）。終わったら、同じ支払いの番号でもう一度頼む（結果はサーバーが確かめる）
         return loadPayjp().then(function(){
@@ -349,7 +371,7 @@
       else if (e.code === "rate") toast("たくさん選ばれたため、しばらく時間をおいてからお試しください。");
       else if (e.code === "pay_nocard") noCard();
       else if (e.code === "pay_limit") toast("今日はこれ以上お支払いできません。明日またお試しください。");
-      else if (e.code === "pay_card" || e.code === "pay_state") toast("お支払いができませんでした。時間をおいてお試しください。");
+      else if (e.code === "pay_card" || e.code === "pay_state" || e.code === "pay_checkout") toast("お支払いができませんでした。時間をおいてお試しください。");
       else toast("うまく届けられませんでした。もう一度お試しください。");
     });
   }
@@ -420,7 +442,7 @@
       });
     });
     api("/future/api/pair/state").then(function(j){
-      PS = j; $("sub").textContent = "1日分 " + j.price + "円"; showList();
+      PS = j; $("sub").textContent = "1日分 " + j.price + "円"; showList(); resumePay();
     }).catch(function(e){ if (String(e.message) !== "login") fatal("ひらけませんでした。", "少し待ってから、もう一度お試しください。"); });
     return;
   }
@@ -433,6 +455,7 @@
     fillSelects();
     $("main").hidden = false;
     go(ymOf(j.today));
+    resumePay();
   }).catch(function(e){ if (String(e.message) !== "login") fatal("ひらけませんでした。", "少し待ってから、もう一度お試しください。"); });
 })();
 </script>
