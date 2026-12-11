@@ -267,9 +267,10 @@
       var bill = el("div", "bill");
       var pr = el("div", "pr", ST.price.toLocaleString("ja-JP") + "円"); pr.appendChild(el("small", null, "（税込・1日分）")); bill.appendChild(pr);
       var ul = el("ul");
-      ["お支払い：登録したクレジットカードで、いまお支払い",
-       "お届け：1分ほどで LINE のトークに届きます",
-       "デジタルコンテンツのため、お支払いのあとの取り消し・返金はできません（お届けできなかったときは、お支払いを取り消します）"
+      ["お支払い：クレジットカード。次の Stripe のお支払いの画面でカードを入れ、カード会社の本人確認（3Dセキュア）をします",
+       "お届け：お支払いの画面から戻ると、1分ほどで LINE のトークに届きます",
+       "ご請求：LINE のトークに届けた時点で確定します。届けられなかったときは取り消すので、料金はかかりません",
+       "デジタルコンテンツのため、お届けのあとの取り消し・返金はできません"
       ].forEach(function(x){ ul.appendChild(el("li", null, x)); });
       bill.appendChild(ul); box.appendChild(bill);
     }
