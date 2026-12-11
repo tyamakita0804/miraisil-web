@@ -152,7 +152,7 @@
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
   var KB = { "天赦日": "k-tensha", "一粒万倍日": "k-ichiryu", "大安": "k-red", "寅の日": "k-red", "巳の日": "k-red", "仏滅": "k-dark", "不成就日": "k-dark" };
   var ERR = { full: "登録できるのは10件までです。", date: "その日付は選べません。", category: "何の日かを選んでください。",
-              missing: "その日は見つかりませんでした。", fortune_range: "その日の運勢は、まだ見られません。",
+              missing: "その日は見つかりませんでした。", fortune_range: "その日の運勢は、まだ見られません。", not_covered: "この日の分は、まだ始めていません。",
               ephemeris: "いまは運勢を作れません。少し待ってからお試しください。", rate: "少し時間をおいてからお試しください。",
               pay: "いまはお支払いができません。", few: "候補の日を2日以上選んでください。", many: "候補の日は10日までです。",
               covered: "その日の分は、もう始めてあります。", chosen: "この相談からは、もう日を決めてあります。",
@@ -572,7 +572,10 @@
     var img = el("img"); img.src = "/start/img/mirai.png"; img.alt = "ミライ"; box.appendChild(img);
     box.appendChild(el("h2", null, d.text));
     v.appendChild(box);
-    if (d.fortune) v.appendChild(btn("btn gold", "この日の運勢を見る", function(){ seeFortune(d.id, this); }));
+    if (d.fortune) {
+      v.appendChild(btn("btn gold", "この日の運勢を見る", function(){ seeFortune(d.id, this); }));
+      v.appendChild(el("p", "note", "登録した日の運勢は、何度でも無料で見られます"));   // 12/11 てつさん決定（大切な日の支払いに含む）
+    }
     v.appendChild(btn("btn ghost", "一覧を見る", home));
   }
 
