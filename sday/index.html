@@ -39,6 +39,18 @@
   .field{margin-top:16px}
   .field label{display:block;font-size:15px;color:var(--muted);margin:0 2px 4px}
   .field input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:17px;background:#fdfcf9}
+  /* 名前の画面（12/12 てつさん指示）：見出し・入力欄・朝のカードの1行の見本・候補・ボタンだけ */
+  .q.big{font-size:25px;margin:6px 2px 16px}
+  .nm-in{width:100%;min-height:56px;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:19px;background:#fff}
+  .pv{margin-top:12px;background:var(--cream-tint);border:1px solid var(--frame);border-radius:12px;padding:12px 14px}
+  .pv small{display:block;font-size:12px;color:var(--gold-text);margin-bottom:4px}
+  .pv .row1{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--navy);line-height:1.5}
+  .pv .row1 span:first-child{flex:1;word-break:break-all}
+  .pv .row1 span:last-child{color:var(--muted);font-weight:400}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{min-height:40px;border-radius:999px;border:1.5px solid var(--frame);background:#fff;color:var(--navy);font-size:15px;padding:4px 14px;cursor:pointer}
+  .chip.on{border-color:var(--gold);background:var(--cream-tint);font-weight:700}
+  .skip{display:block;margin:14px auto 0;border:none;background:none;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px}
   .plan{display:block;width:100%;text-align:left;border-radius:18px;border:1.5px solid var(--line);background:#fff;padding:16px;margin-bottom:12px;cursor:pointer;box-shadow:var(--shadow)}
   .plan .pt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .plan .pn{font-size:18px;font-weight:700;color:var(--navy)}
@@ -358,7 +370,7 @@
   }
   function askKind(){
     var v = screen(); backTo(v, home, "一覧へ");
-    v.appendChild(el("div", "step", "1 / 3"));
+    v.appendChild(el("div", "step", "1 / 4"));
     v.appendChild(el("p", "q", "何の日ですか？"));
     var K = ST.kinds, all = [];
     tilesInto(v, K.top.concat(K.fixed), K, W.kind, function(k){ W.kind = k; next.disabled = false; }, all);
@@ -366,18 +378,47 @@
     K.groups.forEach(function(g){ more.appendChild(el("div", "gname", g.name)); tilesInto(more, g.keys, K, W.kind, function(k){ W.kind = k; next.disabled = false; }, all); });
     var mb = btn("more", "ほかの種類を見る ▾", function(){ more.hidden = !more.hidden; mb.textContent = more.hidden ? "ほかの種類を見る ▾" : "ほかの種類を閉じる ▴"; });
     v.appendChild(mb); v.appendChild(more);
-    var f = el("div", "field"), l = el("label", null, "名前（任意・" + ST.name_max + "字まで）"), inp = el("input");
-    inp.type = "text"; inp.maxLength = ST.name_max; inp.id = "nm"; l.htmlFor = "nm"; inp.placeholder = "例：第一志望の面接"; inp.value = W.name || "";
-    inp.addEventListener("input", function(){ W.name = inp.value; });
-    f.appendChild(l); f.appendChild(inp); f.appendChild(el("p", "hint", "名前は朝のカードと一覧にだけ出ます。ミライの文章には使いません。"));
-    v.appendChild(f);
-    var next = btn("btn", "次へ", askDecided); next.disabled = !W.kind; v.appendChild(next);
+    var next = btn("btn", "次へ", askName); next.disabled = !W.kind; v.appendChild(next);
+  }
+
+  // ── ①-2 名前（12/12 てつさん指示：独立した1画面。必須にはしない）──
+  // 朝のカードの1行（special_days.countdown_text）と同じ形の見本を、入力に合わせてその場で書き換える。
+  // 名前が空のときは、朝のカードと同じく種類の短い名前が出る。
+  function askName(){
+    var v = screen(); backTo(v, askKind);
+    v.appendChild(el("div", "step", "2 / 4"));
+    v.appendChild(el("p", "q big", "この日に名前をつけましょう"));
+    var o = ST.kinds.options[W.kind], hints = o.hints || [];
+    var inp = el("input", "nm-in"); inp.type = "text"; inp.maxLength = ST.name_max; inp.value = W.name || "";
+    inp.setAttribute("aria-label", "この日の名前"); inp.placeholder = hints.length ? ("例：" + hints[0]) : "";
+    v.appendChild(inp);
+    var pv = el("div", "pv"), r1 = el("div", "row1"), t1 = el("span"), d1 = el("span", null, "›");
+    pv.appendChild(el("small", null, "朝のカードでは、こう出ます")); r1.appendChild(t1); r1.appendChild(d1); pv.appendChild(r1);
+    v.appendChild(pv);
+    var chips = el("div", "chips"), cs = [];
+    hints.forEach(function(h){
+      var c = btn("chip", h, function(){ inp.value = h; upd(); inp.focus(); try { inp.setSelectionRange(h.length, h.length); } catch (e) {} });
+      cs.push(c); chips.appendChild(c);
+    });
+    if (hints.length) v.appendChild(chips);
+    var go = btn("btn", "この名前で次へ", function(){ W.name = inp.value.trim(); askDecided(); });
+    v.appendChild(go);
+    v.appendChild(btn("skip", "名前をつけずに進む", function(){ W.name = ""; askDecided(); }));
+    function upd(){
+      W.name = inp.value;
+      var nm = inp.value.trim(), left = W.date ? daysTo(W.date) : null;
+      t1.textContent = "📌「" + (nm || o.short) + "」まで" + (left === 0 ? "" : left === 1 ? "あと1日" : left > 1 ? ("あと" + left + "日") : "あと〇日");
+      if (left === 0) t1.textContent = "📌今日は「" + (nm || o.short) + "」の日";
+      go.disabled = !nm;
+      cs.forEach(function(c){ c.classList.toggle("on", c.textContent === nm); });
+    }
+    inp.addEventListener("input", upd); upd();
   }
 
   // ── ② 日にちは決まっていますか？ ──
   function askDecided(){
-    var v = screen(); backTo(v, askKind);
-    v.appendChild(el("div", "step", "2 / 3"));
+    var v = screen(); backTo(v, askName);
+    v.appendChild(el("div", "step", "3 / 4"));
     v.appendChild(el("p", "q", "日にちは決まっていますか？"));
     var o = ST.kinds.options[W.kind];
     var a = el("button", "plan"); a.type = "button";
@@ -429,7 +470,7 @@
 
   function pickOne(){
     var v = screen(); backTo(v, askDecided);
-    v.appendChild(el("div", "step", "3 / 3"));
+    v.appendChild(el("div", "step", "4 / 4"));
     var o = ST.kinds.options[W.kind];
     v.appendChild(el("p", "q", "その日を選んでください"));
     if (o.yearly) v.appendChild(el("p", "lead", "毎年くり返す日です。次に来るその日を選んでください。"));
@@ -442,7 +483,7 @@
   function pickMany(){
     var v = screen(); backTo(v, W.day_id ? home : askDecided);
     var C = ST.consult;
-    v.appendChild(el("div", "step", W.day_id ? "相談し直す" : "3 / 3"));
+    v.appendChild(el("div", "step", W.day_id ? "相談し直す" : "4 / 4"));
     v.appendChild(el("p", "q", "候補の日を選んでください"));
     v.appendChild(el("p", "lead", C.min_days + "〜" + C.max_days + "日まで選べます（明日から90日以内）。ミライがあなたの星の配置で比べて、いちばん良い日を選びます。"));
     W.dates = W.dates || [];
