@@ -304,7 +304,7 @@
   }
 
   var ST = null, W = {}, POLL = null;   // W：いま決めている内容（kind・name・date・dates・day_id）
-  function screen(){ clearTimeout(POLL); var v = $("view"); v.innerHTML = ""; window.scrollTo(0, 0); return v; }
+  function screen(){ clearTimeout(POLL); $("tochat").style.display = ""; var v = $("view"); v.innerHTML = ""; window.scrollTo(0, 0); return v; }
   function setSub(){ $("sub").textContent = ST.items.length ? ("登録 " + ST.items.length + "件（" + ST.max + "件まで）") : "まだ登録はありません"; }
   function backTo(v, fn, label){ v.appendChild(btn("back", "‹ " + (label || "もどる"), fn)); }
 
@@ -382,10 +382,12 @@
   }
 
   // ── ①-2 名前（12/12 てつさん指示：独立した1画面。必須にはしない）──
-  // 朝のカードの1行（special_days.countdown_text）と同じ形の見本を、入力に合わせてその場で書き換える。
+  // 朝のカードの1行（special_days.countdown_text：種類の絵文字＋名前（かぎかっこなし）＋ まで あと〇日）と
+  // 同じ形の見本を、入力に合わせてその場で書き換える。
   // 名前が空のときは、朝のカードと同じく種類の短い名前が出る。
   function askName(){
     var v = screen(); backTo(v, askKind);
+    $("tochat").style.display = "none";   // 名前の画面では［トークに戻る］を出さない（12/12 てつさん指示）
     v.appendChild(el("div", "step", "2 / 4"));
     v.appendChild(el("p", "q big", "この日に名前をつけましょう"));
     var o = ST.kinds.options[W.kind], hints = o.hints || [];
@@ -407,8 +409,9 @@
     function upd(){
       W.name = inp.value;
       var nm = inp.value.trim(), left = W.date ? daysTo(W.date) : null;
-      t1.textContent = "📌「" + (nm || o.short) + "」まで" + (left === 0 ? "" : left === 1 ? "あと1日" : left > 1 ? ("あと" + left + "日") : "あと〇日");
-      if (left === 0) t1.textContent = "📌今日は「" + (nm || o.short) + "」の日";
+      var shownName = nm || o.short;
+      t1.textContent = left === 0 ? (o.icon + " 今日は " + shownName + " の日")
+                                  : (o.icon + " " + shownName + " まで あと" + (left > 0 ? left : "〇") + "日");
       go.disabled = !nm;
       cs.forEach(function(c){ c.classList.toggle("on", c.textContent === nm); });
     }
