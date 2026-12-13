@@ -378,8 +378,16 @@
   // ── ① 何の日か ──
   // 運勢カレンダーの先の日から来たとき（?date=・2026-12-14）は、その日を入れた状態で始め、名前のあとは確認へ
   var PRESET = /^\d{4}-\d{2}-\d{2}$/.test(qs.get("date") || "") ? qs.get("date") : null;
-  function startNew(){ W = { kind: null, name: "", date: PRESET, preset: !!PRESET }; askKind(); }
+  // 運勢カレンダーの「いつがいいか、ミライに相談する／ミライと決める」から（?consult=1・12/14）：相談できる種類だけ並べ、
+  // 名前のあとは候補の日を選ぶ画面へ（今の相談の流れ）。date= があれば、相談できる範囲の中ならその日を候補に入れておく
+  var CONSULT = !!qs.get("consult");
+  function startNew(){ W = { kind: null, name: "", date: CONSULT ? null : PRESET, preset: !!PRESET && !CONSULT, consultEntry: CONSULT }; askKind(); }
   function afterName(){
+    if (W.consultEntry) {
+      var C = ST.consult; W.mode = "consult";
+      W.dates = (PRESET && PRESET >= C.min && PRESET <= C.max) ? [PRESET] : [];
+      pickMany(); return;
+    }
     if (!W.preset) { askDecided(); return; }
     var o = ST.kinds.options[W.kind]; W.mode = "fixed";
     if (PRESET >= o.min && PRESET <= o.max) { W.date = PRESET; confirmFixed(); }
@@ -402,9 +410,10 @@
     v.appendChild(el("div", "step", "1 / 4"));
     v.appendChild(el("p", "q", "何の日ですか？"));
     var K = ST.kinds, all = [];
-    tilesInto(v, K.top.concat(K.fixed), K, W.kind, function(k){ W.kind = k; next.disabled = false; }, all);
+    var okKind = function(k){ return !W.consultEntry || (K.options[k] && K.options[k].consult); };   // 相談から来たら相談できる種類だけ
+    tilesInto(v, K.top.concat(K.fixed).filter(okKind), K, W.kind, function(k){ W.kind = k; next.disabled = false; }, all);
     var more = el("div"); more.hidden = true;
-    K.groups.forEach(function(g){ more.appendChild(el("div", "gname", g.name)); tilesInto(more, g.keys, K, W.kind, function(k){ W.kind = k; next.disabled = false; }, all); });
+    K.groups.forEach(function(g){ var ks = g.keys.filter(okKind); if (!ks.length) return; more.appendChild(el("div", "gname", g.name)); tilesInto(more, ks, K, W.kind, function(k){ W.kind = k; next.disabled = false; }, all); });
     var mb = btn("more", "ほかの種類を見る ▾", function(){ more.hidden = !more.hidden; mb.textContent = more.hidden ? "ほかの種類を見る ▾" : "ほかの種類を閉じる ▴"; });
     v.appendChild(mb); v.appendChild(more);
     var next = btn("btn", "次へ", askName); next.disabled = !W.kind; v.appendChild(next);
@@ -507,7 +516,7 @@
   }
 
   function pickMany(){
-    var v = screen(true); backTo(v, W.day_id ? home : askDecided);
+    var v = screen(true); backTo(v, W.day_id ? home : (W.consultEntry ? askName : askDecided));
     var C = ST.consult;
     v.appendChild(el("div", "step", W.day_id ? "相談し直す" : "4 / 4"));
     v.appendChild(el("p", "q", "候補の日を選んでください"));

@@ -286,6 +286,8 @@
         if (getParam("list")) q.push("list=1");
         // 運勢カレンダーの先の日から（2026-12-14）：date=YYYY-MM-DD（その日を入れた状態で登録の流れ）
         if (/^\d{4}-\d{2}-\d{2}$/.test(getParam("date") || "")) q.push("date=" + getParam("date"));
+        // 運勢カレンダーの「いつがいいか、ミライに相談する」・先の日の「いつがいいか、ミライと決める」（12/14）：相談の流れから
+        if (getParam("consult")) q.push("consult=1");
         goScreen("/sday/" + (q.length ? "?" + q.join("&") : ""));
       })
       .catch(function(e) {

@@ -109,11 +109,13 @@
   .grow .sq i.new{background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold)}
   .grow .sq .more{font-size:12px;color:var(--muted);line-height:11px;margin-right:2px}
   .grow .s{font-size:13px;color:var(--muted);line-height:1.6}
+  .ask{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:1.5px solid var(--frame);border-radius:14px;background:#fff;color:var(--gold-text);font-size:16px;font-weight:700;padding:10px 14px;margin-bottom:12px;cursor:pointer;font-family:inherit;text-align:left}
   .day.rv{background:var(--done)}
   .day.buy::after{content:"";position:absolute;bottom:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold-text)}
   .day.today.cal{box-shadow:inset 0 0 0 2.5px var(--gold)}
   .legend .rv-l{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--done);margin-right:4px;vertical-align:middle}
   .legend .buy-l{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold-text);margin-right:4px;vertical-align:middle}
+  .dlg.sh{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}   /* 選択肢が多い日でも閉じるまで届く */
   .sh .it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:11px 13px;margin-top:8px;cursor:pointer;font-family:inherit;color:var(--ink)}
   .sh .it.main{border-color:var(--frame);background:var(--cream-tint)}
   .sh .it:disabled{opacity:.5;cursor:default}
@@ -174,6 +176,7 @@
       <div class="sq" id="gsq"></div>
       <div class="s" id="gtext"></div>
     </div>
+    <button class="ask" id="askmirai" type="button" hidden>いつがいいか、ミライに相談する ›</button>
     <div class="card">
       <p class="pwho" id="pwho" hidden></p>
       <p class="lead" id="lead">見たい日を選んでください。生まれた日から、今日の1年後までの日を選べます。</p>
@@ -440,7 +443,7 @@
     }).catch(function(e){
       close();
       if (String(e.message) === "login") return;
-      if (e.code === "range") toast("その日は選べません。" + rangeText());
+      if (e.code === "range") toast("この日は選べません。" + rangeText());
       else if (e.code === "ephemeris") toast("いまは運勢を計算できない状態です。時間をおいてもう一度お試しください。");
       else if (e.code === "rate") toast("たくさん選ばれたため、しばらく時間をおいてからお試しください。");
       else if (e.code === "pay_nocard") noCard();
@@ -506,8 +509,11 @@
                          : { main: true, icon: "✦", title: "この日の運勢を見る", note: "7つの運と、この日の過ごし方", price: yen(P.future), go: function(){ close(); ask(d); } });
       item(box, { icon: "♡", title: "ふたりの相性を見る", note: k.pairBought ? "前に見たお相手はもう一度無料" : "お相手を選んでから", price: yen(P.pair),
                   go: function(){ close(); startPair(d); } });
-      item(box, { icon: "★", title: "大切な日に登録する", note: "30日前から、大切な日に向けたひとことが届きます", price: yen(P.sday) + "〜",
+      item(box, { icon: "★", title: "大切な日に登録する", note: "30日前から、大切な日に向けたひとことが届きます", price: yen(P.sday),
                   go: function(){ toLiff("sday=1&new=1&date=" + d); } });
+      // 12/14 指示 6：いつがいいか、ミライと決める（今の相談の流れ。押した日を候補に入れて始める）
+      item(box, { icon: "🔮", title: "いつがいいか、ミライと決める", note: "候補の日から、ミライがいちばん良い大切な日を選びます", price: yen(P.consult),
+                  go: function(){ toLiff("sday=1&new=1&consult=1&date=" + d); } });
     }
     var c = el("button", "cancel", "閉じる"); c.type = "button"; c.addEventListener("click", close);
     bg.addEventListener("click", function(ev){ if (ev.target === bg) close(); });
@@ -639,7 +645,10 @@
       (j.reviewed || []).forEach(function(x){ RV[x] = true; });
       (j.pair_bought || []).forEach(function(x){ PB[x] = true; });
       (j.delivered || []).concat(j.shown || []).forEach(function(x){ DL[x] = true; });
-      $("sub").textContent = "日付を押すと、その日にできることが出ます";   // 値段は日付を押したあとだけ（12/14）
+      $("sub").textContent = "日付を押すと、できることが出ます";   // 値段は日付を押したあとだけ。「その日」は使わない（12/14）
+      // 大切な日をミライに決めてもらう（相談）の入口（12/14 指示 6）。日付を押さなくても使える。値段はここでは出さない
+      $("askmirai").hidden = false;
+      $("askmirai").onclick = function(){ toLiff("sday=1&new=1&consult=1"); };
       $("tobd").hidden = !j.birthdate || j.birthdate < j.start;
       $("lead").textContent = "見たい日を選んでください。" + rangeText();
       growth(); fillSelects();
@@ -691,7 +700,7 @@
     fillSelects(); $("main").hidden = false; go(ymOf(PRE_D || PS.today));
     if (PRE_D) {
       if (PRE_D >= p.start && PRE_D <= p.end) ask(PRE_D);
-      else toast("その日は選べません。" + rangeText());
+      else toast("この日は選べません。" + rangeText());
     }
   }
   function bindPair(){
