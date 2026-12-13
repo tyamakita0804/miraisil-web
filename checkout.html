@@ -266,7 +266,7 @@
   // ?sday=1 のとき、振り返りと同じく LINE ログインのあとアクセストークンを検証してもらい、通行証を受け取って /sday/ を開く。
   var SDAY_LOGIN_API = "https://miraisil-webhook.onrender.com/sday/api/login";
   function handleSday() {
-    startView(/^\d+$/.test(getParam("day") || "") ? "その日の画面をひらいています…" : "大切な日をひらいています…", "");
+    startView("大切な日をひらいています…", "");
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     fetch(SDAY_LOGIN_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_token: liff.getAccessToken(), src: getParam("src") || "" }) })
       .then(function(r) {
