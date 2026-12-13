@@ -338,7 +338,10 @@
     ST.items.forEach(function(it){
       var c = el("div", "card item"), top = el("div", "top");
       top.appendChild(el("span", "ic", it.icon));
-      var nb = el("div"); nb.appendChild(el("div", "nm", it.display)); nb.appendChild(el("div", "lbl", it.label + (it.yearly ? "・毎年" : "") + (it.plan === "consult" ? "・ミライと決めた日" : "")));
+      // 名前を付けていない日は、何の日かの言葉を2回出さない（大切な日の画面と同じ・12/13 てつさん指示）
+      var named = it.display !== it.label, extra = (it.yearly ? "毎年" : "") + (it.plan === "consult" ? (it.yearly ? "・" : "") + "ミライと決めた日" : "");
+      var nb = el("div"); nb.appendChild(el("div", "nm", it.display));
+      if (named || extra) nb.appendChild(el("div", "lbl", named ? it.label + (extra ? "・" + extra : "") : extra));
       top.appendChild(nb);
       top.appendChild(el("div", "left", it.days === 0 ? "今日" : ("あと" + it.days + "日")));
       c.appendChild(top);
@@ -678,14 +681,14 @@
       v.appendChild(btn("btn gold", payBtn(ST.prices.renew, "次の年の分をはじめる"), function(){ confirmRenew(it); }));
     }
     if (it.covered && it.fortune) v.appendChild(btn("btn gold", "この日の運勢を見る", function(){ seeFortune(it.id, this); }));
-    v.appendChild(btn("btn ghost", "カードに出る名前を変える", function(){ renameDay(it); }));
+    v.appendChild(btn("btn ghost", "大切な日の名前を変える", function(){ renameDay(it); }));
     v.appendChild(btn("btn ghost", "種類を変える", function(){ changeKind(it); }));
     v.appendChild(btn("btn ghost", "日付を変える", function(){ moveDay(it, true); }));
     v.appendChild(btn("btn danger", "削除する", function(){ confirmDelete(it); }));
   }
   function renameDay(it){
     var v = screen(); backTo(v, function(){ dayView(it); });
-    v.appendChild(el("p", "q", "カードに出る名前を変える"));
+    v.appendChild(el("p", "q", "大切な日の名前を変える"));
     var o = ST.kinds.options[it.category] || {}, hints = o.hints || [];
     var inp = el("input", "nm-in"); inp.type = "text"; inp.maxLength = ST.name_max; inp.value = it.name || "";
     inp.setAttribute("aria-label", "この日の名前"); inp.placeholder = hints.length ? ("例：" + hints[0]) : "";
