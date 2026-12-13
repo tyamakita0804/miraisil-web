@@ -109,6 +109,15 @@
   .grow .sq i.new{background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold)}
   .grow .sq .more{font-size:12px;color:var(--muted);line-height:11px;margin-right:2px}
   .grow .s{font-size:13px;color:var(--muted);line-height:1.6}
+  /* 今日の運勢（いちばん上・12/14 リッチメニュー v21）：点数・見出し・つづきを読む */
+  .todaybox{background:var(--paper);border:1.5px solid var(--frame);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px}
+  .todaybox .td{font-size:14px;color:var(--gold-text);font-weight:700}
+  .todaybox .row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F7F3EB;border-radius:10px;padding:10px 14px;margin-top:8px}
+  .todaybox .fl{font-size:13px;color:#1F3A6B} .todaybox .fl b{font-size:19px;margin-left:8px}
+  .todaybox .sc{font-size:40px;font-weight:800;color:#1F3A6B;line-height:1} .todaybox .sc small{font-size:16px;margin-left:2px}
+  .todaybox .hl{font-size:18px;font-weight:800;color:var(--ink);line-height:1.5;margin-top:10px}
+  .todaybox .nt{font-size:15px;color:var(--muted);margin-top:6px}
+  .todaybox .more{display:block;width:100%;min-height:48px;margin-top:12px;border:none;border-radius:999px;background:var(--btn-gold);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
   .ask{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:1.5px solid var(--frame);border-radius:14px;background:#fff;color:var(--gold-text);font-size:16px;font-weight:700;padding:10px 14px;margin-bottom:12px;cursor:pointer;font-family:inherit;text-align:left}
   .day.rv{background:var(--done)}
   .day.buy::after{content:"";position:absolute;bottom:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold-text)}
@@ -171,6 +180,7 @@
   </div>
 
   <div id="main" hidden>
+    <div class="todaybox" id="todaybox" hidden></div>
     <div class="grow" id="grow" hidden>
       <div class="n">振り返った日<b id="gn">0</b>日<span class="plus" id="gplus"></span></div>
       <div class="sq" id="gsq"></div>
@@ -621,6 +631,35 @@
     });
   }
 
+  // ── 今日の運勢（いちばん上）。1回押すだけで、つづき（ミライからのメッセージ）と朝のカードを画面の中で読める ──
+  function viewToday(j){
+    var v = el("div", "view"), inn = el("div", "in"); v.appendChild(inn);
+    var hd = el("div", "vh"); hd.appendChild(el("b", null, "今日の運勢"));
+    var x = el("button", null, "‹ カレンダーにもどる"); x.type = "button"; x.addEventListener("click", function(){ document.body.removeChild(v); });
+    hd.appendChild(x); inn.appendChild(hd);
+    if (j.message) { inn.appendChild(el("p", "sec", "ミライからのメッセージ")); inn.appendChild(flexCard(j.message)); }
+    if (j.card) { inn.appendChild(el("p", "sec", j.kind === "card" ? "今朝のカード" : "今日の7つの運勢")); inn.appendChild(flexCard(j.card)); }
+    if (j.notice) inn.appendChild(el("p", "note", j.notice));
+    document.body.appendChild(v);
+  }
+  function todayBox(j){
+    var b = $("todaybox"); b.innerHTML = "";
+    b.appendChild(el("div", "td", "今日 " + longDate(j.date).replace(/^\d+年/, "")));
+    if (j.score != null) {
+      var r = el("div", "row"), f = el("div", "fl", "今日の流れ"); if (j.flow) f.appendChild(el("b", null, j.flow));
+      var sc = el("div", "sc", String(j.score)); sc.appendChild(el("small", null, "点"));
+      r.appendChild(f); r.appendChild(sc); b.appendChild(r);
+    }
+    if (j.headline) b.appendChild(el("div", "hl", j.headline));
+    if (j.kind === "card" || j.kind === "summary") {
+      if (j.kind === "summary" && j.notice) b.appendChild(el("div", "nt", j.notice));
+      var m = el("button", "more", j.kind === "card" ? "つづきを読む ›" : "今日の運勢を読む ›"); m.type = "button";
+      m.addEventListener("click", function(){ viewToday(j); });
+      b.appendChild(m);
+    } else if (j.notice) b.appendChild(el("div", "nt", j.notice));
+    b.hidden = false;
+  }
+
   function growth(){
     var n = CS.record_days || 0, list = CS.reviewed || [];
     $("gn").textContent = String(n);
@@ -652,6 +691,7 @@
       $("tobd").hidden = !j.birthdate || j.birthdate < j.start;
       $("lead").textContent = "見たい日を選んでください。" + rangeText();
       growth(); fillSelects();
+      api("/future/api/cal/today").then(todayBox).catch(function(){});   // 今日の運勢（いちばん上）
       $("main").hidden = false;
       go(ymOf(j.today));
     }).catch(function(e){ if (String(e.message) !== "login") fatal("ひらけませんでした。", "少し待ってから、もう一度お試しください。"); });
