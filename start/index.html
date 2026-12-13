@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>今日の運勢 AIミライ | はじめる</title>
-<meta name="description" content="生年月日から計算する、あなた専用の運勢を毎朝LINEで。ご登録から14日間は会員の機能がぜんぶ無料。カード登録不要・自動で課金されません。あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金。">
+<meta name="description" content="生年月日から計算する、あなた専用の運勢を毎朝LINEで。ご登録から7日間は会員の機能がぜんぶ無料。カード登録不要・自動で課金されません。あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金。">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="今日の運勢 AIミライ">
 <meta property="og:description" content="あなたのための運勢を、毎朝LINEで。">
@@ -307,17 +307,17 @@
 
   <!-- S14 見本 -->
   <section class="screen" data-s="14">
-    <h2>1日目と14日目</h2>
+    <h2>1日目と7日目</h2>
     <div class="sample"><span class="day">1日目</span><p id="sam1">おはようございます。今日は仕事運が高めの日。午前中に、後回しにしていた連絡をひとつ片付けると、流れに乗れそうです。</p></div>
     <div class="arrow" aria-hidden="true">▼</div>
-    <div class="sample later"><span class="day">14日目</span><p id="sam14">おはようございます。先週話してくれた企画の件、今日は進めどきです。星の流れも仕事を後押ししています。午前中に、相談をもちかけてみてください。</p></div>
+    <div class="sample later"><span class="day">7日目</span><p id="sam14">おはようございます。この前話してくれた企画の件、今日は進めどきです。星の流れも仕事を後押ししています。午前中に、相談をもちかけてみてください。</p></div>
     <p class="small">※見本です。実際の内容は、あなたの星と会話から毎朝つくられます。</p>
     <button class="btn" type="button" data-next>次へ</button>
   </section>
 
-  <!-- S15 14日間 -->
+  <!-- S15 7日間 -->
   <section class="screen" data-s="15">
-    <h2><span class="nn"></span>さんの、これからの14日間</h2>
+    <h2><span class="nn"></span>さんの、これからの7日間</h2>
     <div id="s15body"><div class="loading"><span class="ml-slot"></span>計算しています…</div></div>
     <p class="small">星の動きから計算した、<span class="nn"></span>さんの総合運です。</p>
     <button class="btn" type="button" data-next id="s15next" disabled>次へ</button>
@@ -328,11 +328,11 @@
     <img class="mirai" src="img/mirai.png" alt="ミライ" width="120" height="120">
     <h2 class="center"><span class="nn"></span>さん専用AIミライの準備が整いました。</h2>
     <div class="free">
-      <div>14日間すべて無料</div>
+      <div>7日間すべて無料</div>
       <div>カード登録なし</div>
       <div>自動で課金されません</div>
     </div>
-    <p class="small">15日目からは、会員登録（<span data-price-jpy="490">月額490円</span>・税込）をするとご利用いただけます。申し込まなければ料金はかからず、毎朝の配信とメニューの機能が止まります。あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金です。</p>
+    <p class="small">8日目からは、会員登録（<span data-price-jpy="490">月額490円</span>・税込）をするとご利用いただけます。申し込まなければ料金はかからず、毎朝の配信とメニューの機能が止まります。あの日のあなたの運勢・ふたりの相性、大切な日、鑑定書は別料金です。</p>
     <button class="btn line" type="button" id="toline">LINEで運勢を受け取る</button>
     <button class="btn ghost premium" type="button" id="topremium">今すぐ会員になる（<span data-price-jpy="490">月額490円</span>・税込）</button>
     <p class="small prem-note">お申し込みの時点で初回のご請求となり、以後毎月自動で更新されます。解約は LINE で「解約」と送るだけです。</p>
@@ -621,7 +621,7 @@
         var html = starRow("太陽", j.sun.ja, j.sun.line);
         html += j.moon.pending ? starRow("月", j.moon.candidates.join(" か "), "生まれた時刻がわかると決まります。") : starRow("月", j.moon.ja, j.moon.line);
         if (j.ascendant) html += starRow("上昇宮", j.ascendant.ja, "まわりの人から見えるあなたの印象をあらわします。");
-        html += '<div class="highlight">これからの14日間で、いちばん運が出やすいのは<b>' + esc(j.forecast.best_category_ja) + '</b></div>';
+        html += '<div class="highlight">これからの7日間で、いちばん運が出やすいのは<b>' + esc(j.forecast.best_category_ja) + '</b></div>';
         $("s10body").innerHTML = html;
         $("s10next").disabled = false;
       }).catch(function(){ $("s10body").innerHTML = '<div class="err">計算できませんでした。少し待ってから、「戻る」からもう一度お試しください。</div>'; });
@@ -632,8 +632,8 @@
       var r = st.a.occupation === RETIRED;
       $("sam1").textContent = r ? "おはようございます。今日は健康運が高めの日。午前中に、少し遠回りして散歩をすると、気持ちよく過ごせそうです。"
                                : "おはようございます。今日は仕事運が高めの日。午前中に、後回しにしていた連絡をひとつ片付けると、流れに乗れそうです。";
-      $("sam14").textContent = r ? "おはようございます。先週話してくれたお孫さんとのお出かけ、今日は良い日和です。星の流れも人との時間を後押ししています。午前中に、連絡をしてみてください。"
-                                : "おはようございます。先週話してくれた企画の件、今日は進めどきです。星の流れも仕事を後押ししています。午前中に、相談をもちかけてみてください。";
+      $("sam14").textContent = r ? "おはようございます。この前話してくれたお孫さんとのお出かけ、今日は良い日和です。星の流れも人との時間を後押ししています。午前中に、連絡をしてみてください。"
+                                : "おはようございます。この前話してくれた企画の件、今日は進めどきです。星の流れも仕事を後押ししています。午前中に、相談をもちかけてみてください。";
     }
     if (n === 15) {
       $("s15next").disabled = true;
@@ -655,14 +655,14 @@
     [60,80,100].forEach(function(v){ g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e4e2ec" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="12" fill="#666a80" text-anchor="end">'+v+'</text>'; });
     var labels = '';
     days.forEach(function(d,i){
-      var last = days.length - 1; if (i % 3 === 0 || (i === last && last % 3 >= 2)) { var dt = d.date.split("-"); labels += '<text x="'+x(i)+'" y="'+(H-12)+'" font-size="13" fill="#666a80" text-anchor="middle">'+(+dt[1])+'/'+(+dt[2])+'</text>'; }
+      var last = days.length - 1; if (i % 3 === 0 || (i === last && last % 3 >= 2)) { var dt = d.date.split("-"); labels += '<text x="'+x(i)+'" y="'+(H-12)+'" font-size="13" fill="#666a80" text-anchor="'+(i === last ? 'end' : 'middle')+'">'+(+dt[1])+'/'+(+dt[2])+'</text>'; }
     });
     var dots = days.map(function(d,i){ return '<circle cx="'+x(i)+'" cy="'+y(d.overall)+'" r="'+(i===bi?7:3.5)+'" fill="'+(i===bi?'#c4a462':'#3f4a8f')+'" stroke="#fff" stroke-width="'+(i===bi?2:1)+'"/>'; }).join("");
     var bx = Math.min(Math.max(x(bi), L + 34), W - R - 34);
     var tag = '<rect x="'+(bx-34)+'" y="4" width="68" height="22" rx="11" fill="#3f4a8f"/><text x="'+bx+'" y="20" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">いちばん</text>';
-    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="これからの14日間の総合運">' + g +
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="これからの7日間の総合運">' + g +
       '<polyline points="'+pts+'" fill="none" stroke="#3f4a8f" stroke-width="2.5" stroke-linejoin="round"/>' + dots + tag + labels + '</svg>';
-    return '<div class="chart">' + svg + '</div><p class="body"><b>' + esc(f.best_day_ja) + '</b>が、この2週間でいちばんの好調日です。</p>';
+    return '<div class="chart">' + svg + '</div><p class="body"><b>' + esc(f.best_day_ja) + '</b>が、この7日間でいちばんの好調日です。</p>';
   }
 
   // S16 → S17

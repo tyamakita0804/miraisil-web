@@ -196,7 +196,7 @@
             startView("あと少しです", nn + "登録ができました。最後に、ミライを友だち追加してください。友だち追加すると、今日の運勢が届きます。", [{ href: FRIEND_URL, label: "友だち追加する", kind: "line" }]);
             return;
           }
-          startView("登録が完了しました", nn + "LINEのトークに、今日の運勢をお送りしました。今日から14日間、Premiumを無料でお使いいただけます。", [toChat]);
+          startView("登録が完了しました", nn + "LINEのトークに、今日の運勢をお送りしました。今日から7日間、会員向けの機能をすべて無料でお使いいただけます。", [toChat]);
           if (liff.isInClient()) setTimeout(function() { location.href = CHAT_URL; }, 2500);
         } else if (j.status === "existing") {
           var acts = [toChat];
