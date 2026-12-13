@@ -155,6 +155,11 @@
     document.getElementById("start-title").textContent = title;
     document.getElementById("start-text").textContent = text || "";
     var box = document.getElementById("start-actions"); box.innerHTML = "";
+    // ボタンの無い表示＝読み込み中。回る印を出して、押したのに無反応に見えないようにする（2026-12-13）
+    if (!(actions || []).length) {
+      var sp = document.createElement("div"); sp.className = "spinner"; sp.style.margin = "18px auto 0"; sp.setAttribute("role", "status");
+      box.appendChild(sp);
+    }
     (actions || []).forEach(function(a) {
       var el = document.createElement("a");
       el.href = a.href; el.textContent = a.label;
@@ -261,7 +266,7 @@
   // ?sday=1 のとき、振り返りと同じく LINE ログインのあとアクセストークンを検証してもらい、通行証を受け取って /sday/ を開く。
   var SDAY_LOGIN_API = "https://miraisil-webhook.onrender.com/sday/api/login";
   function handleSday() {
-    startView("大切な日をひらいています…", "");
+    startView(/^\d+$/.test(getParam("day") || "") ? "その日の画面をひらいています…" : "大切な日をひらいています…", "");
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     fetch(SDAY_LOGIN_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_token: liff.getAccessToken(), src: getParam("src") || "" }) })
       .then(function(r) {
@@ -276,6 +281,9 @@
         if (getParam("new")) q.push("new=1");
         if (getParam("menu")) q.push("menu=1");   // メニューのボタンから（0件ならすぐ登録の流れ・2026-11-25）
         if (/^\d+$/.test(getParam("renew") || "")) q.push("renew=" + getParam("renew"));
+        // 朝のカードの大切な日の行から（2026-12-13）：day=ID（その日の画面）・list=1（「ほか◯件」＝一覧）
+        if (/^\d+$/.test(getParam("day") || "")) q.push("day=" + getParam("day"));
+        if (getParam("list")) q.push("list=1");
         goScreen("/sday/" + (q.length ? "?" + q.join("&") : ""));
       })
       .catch(function(e) {
