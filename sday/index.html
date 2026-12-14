@@ -149,6 +149,12 @@
   .guide p{font-size:16px;line-height:1.8;color:#4A4438}
   .btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
   .btn.danger.fill{background:var(--bad);color:#fff}
+  /* 大切な日の画面の「変える」をひとまとめに（12/14 夜 てつさん指示）。削除するは少し離す */
+  .edit{margin-top:22px}
+  .edit small{display:block;font-size:13px;color:var(--muted);margin:0 4px 8px}
+  .edit .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .edit .three button{min-height:46px;border-radius:999px;border:1px solid var(--btn-line);background:#fff;color:var(--btn-ink);font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.danger.away{margin-top:40px;min-height:46px;font-size:15px;font-weight:600}
   .fatal{text-align:center;padding:40px 8px}
   .fatal h2{color:var(--navy);font-size:21px;margin-bottom:8px}
 </style>
@@ -699,10 +705,14 @@
       v.appendChild(btn("btn gold", payBtn(ST.prices.renew, "次の年の分をはじめる"), function(){ confirmRenew(it); }));
     }
     if (it.covered && it.fortune) v.appendChild(btn("btn gold", "この日の運勢を見る", function(){ seeFortune(it.id, this); }));
-    v.appendChild(btn("btn ghost", "大切な日の名前を変える", function(){ renameDay(it); }));
-    v.appendChild(btn("btn ghost", "種類を変える", function(){ changeKind(it); }));
-    v.appendChild(btn("btn ghost", "日付を変える", function(){ moveDay(it, true); }));
-    v.appendChild(btn("btn danger", "削除する", function(){ confirmDelete(it); }));
+    // 変えるボタンはひとまとめ（12/14 夜 てつさん指示）。押した先の見出しは今のまま
+    var ed = el("div", "edit"), three = el("div", "three");
+    ed.appendChild(el("small", null, "この大切な日を変える"));
+    three.appendChild(btn("", "名前", function(){ renameDay(it); }));
+    three.appendChild(btn("", "種類", function(){ changeKind(it); }));
+    three.appendChild(btn("", "日付", function(){ moveDay(it, true); }));
+    ed.appendChild(three); v.appendChild(ed);
+    v.appendChild(btn("btn danger away", "削除する", function(){ confirmDelete(it); }));   // 間違えて押さないよう、変えるボタンから離す
   }
   function renameDay(it){
     var v = screen(); backTo(v, function(){ dayView(it); });
