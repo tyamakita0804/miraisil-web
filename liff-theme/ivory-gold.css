@@ -27,6 +27,12 @@
   /* そのほか */
   --sun:#b0574a; --sat:#4a63b0;   /* 曜日の日・土 */
   --mark:#b4533c;        /* 振り返りのカレンダーの大切な日の★ */
+  /* 運勢カレンダーの点数の5段階（朝のカードの今日の流れと同じ区切り・12/14）：充電〜絶好調。地と文字 */
+  --lv1-bg:#DFE3EC; --lv1-ink:#3F4A6B;   /* 充電（静かな青灰） */
+  --lv2-bg:#ECE7DC; --lv2-ink:#5A5141;   /* 準備 */
+  --lv3-bg:#F6EFDD; --lv3-ink:#4A3F28;   /* ふつう */
+  --lv4-bg:#EED793; --lv4-ink:#3B2F10;   /* 好調 */
+  --lv5-bg:#D4AE45; --lv5-ink:#231B08;   /* 絶好調 */
   --good:#3f7d5a; --good-bg:#e7f2eb; --bad:#9a4b3c; --bad-bg:#f7e9e5;
   --shadow:0 6px 20px rgba(90,70,30,.08);
   --shadow-strong:0 10px 28px rgba(90,70,30,.14);

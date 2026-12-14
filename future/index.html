@@ -100,19 +100,37 @@
   .fatal h2{color:var(--navy);font-size:21px;margin-bottom:8px}
 
   /* 運勢カレンダー（?cal=1・2026-12-14 てつさん決定）。日付のメニューを1つのカレンダーから。色は ivory-gold.css の変数だけ */
-  .grow{background:var(--paper);border:1px solid var(--frame);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
-  .grow .n{font-size:15px;color:var(--muted);display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
-  .grow .n b{font-size:26px;color:var(--gold-deep);line-height:1.2}
-  .grow .n .plus{margin-left:auto;font-size:13px}
-  .grow .sq{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
-  .grow .sq i{width:11px;height:11px;border-radius:3px;background:#EBD08A}
-  .grow .sq i.new{background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold)}
-  .grow .sq .more{font-size:12px;color:var(--muted);line-height:11px;margin-right:2px}
-  .grow .s{font-size:13px;color:var(--muted);line-height:1.6}
-  .ask{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:1.5px solid var(--frame);border-radius:14px;background:#fff;color:var(--gold-text);font-size:16px;font-weight:700;padding:10px 14px;margin-bottom:12px;cursor:pointer;font-family:inherit;text-align:left}
   .day.rv{background:var(--done)}
   .day.buy::after{content:"";position:absolute;bottom:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold-text)}
   .day.today.cal{box-shadow:inset 0 0 0 2.5px var(--gold)}
+  /* 点数のカレンダー（12/14 てつさん指示）：運を選ぶ・日付のマスに点数と5段階の色・小さな印 */
+  .cats{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}
+  .cats button{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;padding:0}
+  .cats button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .day.cal{flex-direction:column;line-height:1.1}
+  .day.cal .dn{font-size:12px;color:inherit;opacity:.8}
+  .day.cal .sv{font-size:18px;font-weight:800;margin-top:1px}
+  .day.cal.has{padding-top:2px}
+  .lv1{background:var(--lv1-bg)!important;color:var(--lv1-ink)} .lv2{background:var(--lv2-bg)!important;color:var(--lv2-ink)}
+  .lv3{background:var(--lv3-bg)!important;color:var(--lv3-ink)} .lv4{background:var(--lv4-bg)!important;color:var(--lv4-ink)}
+  .lv5{background:var(--lv5-bg)!important;color:var(--lv5-ink)}
+  /* 小さな印：振り返った日（左上の ✓）・大切な日（右上の ★）・買ったことのある日（右下の点）。点数の数字に重ねない */
+  .day .r{position:absolute;top:2px;left:4px;font-size:10px;line-height:1;color:var(--good);font-weight:700}
+  .day .b{position:absolute;bottom:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--gold-text)}
+  .day.cal.sp::before{top:2px;right:3px;font-size:10px}
+  .lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+  .lvs span{text-align:center;font-size:13px;font-weight:700;border-radius:8px;padding:4px 0 3px;line-height:1.3;white-space:nowrap}
+  .lvs small{display:block;font-size:10px;font-weight:400;opacity:.9}
+  .legend.cal{justify-content:flex-start;font-size:12px;gap:4px 12px}
+  .legend .r-l{color:var(--good)}
+  .cando{background:var(--paper);border:1px solid var(--frame);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+  .cando h2{font-size:15px;color:var(--gold-text);margin-bottom:4px}
+  .cando li{list-style:none;font-size:14px;line-height:1.6;color:var(--ink);padding:3px 0;border-top:1px solid var(--line)}
+  .cando li:first-child{border-top:none}
+  .consult{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:none;border-radius:14px;background:var(--btn-gold);color:var(--ink);font-size:16px;font-weight:700;padding:10px 16px;cursor:pointer;font-family:inherit;text-align:left}
+  .consult .nb{display:inline-block}
+  .consult-n{font-size:13px;color:var(--muted);margin:6px 4px 12px}
+  .jump.cal{margin-top:12px}
   .legend .rv-l{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--done);margin-right:4px;vertical-align:middle}
   .legend .buy-l{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold-text);margin-right:4px;vertical-align:middle}
   .dlg.sh{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}   /* 選択肢が多い日でも閉じるまで届く */
@@ -171,14 +189,9 @@
   </div>
 
   <div id="main" hidden>
-    <div class="grow" id="grow" hidden>
-      <div class="n">振り返った日<b id="gn">0</b>日<span class="plus" id="gplus"></span></div>
-      <div class="sq" id="gsq"></div>
-      <div class="s" id="gtext"></div>
-    </div>
-    <button class="ask" id="askmirai" type="button" hidden>いつがいいか、ミライに相談する ›</button>
     <div class="card">
       <p class="pwho" id="pwho" hidden></p>
+      <div class="cats" id="cats" role="group" aria-label="出す点数" hidden></div>
       <p class="lead" id="lead">見たい日を選んでください。生まれた日から、今日の1年後までの日を選べます。</p>
       <div class="jump">
         <select id="ysel" aria-label="年"></select>
@@ -195,8 +208,20 @@
       </div>
       <div class="grid" id="grid"></div>
       <div class="legend" id="legend"><span><u></u>今日</span><span id="splegend" class="sp-l" hidden>★ 大切な日</span><span><i></i>前に見た日</span></div>
+      <div class="lvs" id="lvs" hidden></div>
       <button class="pback" id="prepick" type="button" hidden>‹ お相手を選び直す</button>
     </div>
+    <div class="cando" id="cando" hidden>
+      <h2>このカレンダーでできること</h2>
+      <ul>
+        <li>日付をタップ → その日の運勢を見る</li>
+        <li>日付をタップ → その日のふたりの相性を見る</li>
+        <li>日付をタップ → その日を振り返る（振り返るたびに、ミライがあなた専用の運勢に育てます）</li>
+        <li>日付をタップ → 大切な日として登録する</li>
+      </ul>
+    </div>
+    <button class="consult" id="consult" type="button" hidden><span><span class="nb">大切な日の日取りを、</span><span class="nb">ミライと相談して決める</span></span><span>›</span></button>
+    <p class="consult-n" id="consultn" hidden>引越し・契約・告白など、いつがいいか迷ったときに</p>
   </div>
 
   <div id="fatal" class="fatal" hidden>
@@ -260,7 +285,18 @@
   function longDate(s){ var p = s.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return +p[0] + "年" + (+p[1]) + "月" + (+p[2]) + "日（" + WD[d.getDay()] + "）"; }
 
   var ST = null, cur = null, sel = null, seen = {}, SP = {}, SPID = {};
-  var CS = null, RV = {}, PB = {}, DL = {};   // 運勢カレンダー：状態・振り返った日・ふたりの相性を見た日・朝のカード（控えか点数）がある日
+  var CS = null, RV = {}, PB = {}, DL = {};
+  // 点数のカレンダー（12/14）：月ごとの点数・選んだ運（次に開いたときも覚えておく）・色の区切り（朝のカードの今日の流れと同じ）
+  var SC = {}, SCQ = {}, LG = null, CAT = "overall";
+  function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+  function lvOf(v){ var c = LG.cuts; for (var i = 0; i < c.length; i++) if (v < c[i]) return i + 1; return c.length + 1; }
+  function loadScores(ym){
+    if (!CAL || SC[ym] || SCQ[ym] || ym > ymOf(ST ? ST.today : ymNow())) return;
+    SCQ[ym] = api("/future/api/cal/scores", { month: ym }).then(function(j){ SC[j.month] = j.scores || {}; if (ST && j.month === cur) draw(); })
+      .catch(function(){}).then(function(){ SCQ[ym] = null; });
+  }
+  function ymNow(){ var d = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }   // 運勢カレンダー：状態・振り返った日・ふたりの相性を見た日・朝のカード（控えか点数）がある日
 
   function fillSelects(){
     var ys = $("ysel"); ys.innerHTML = "";
@@ -270,7 +306,7 @@
   }
 
   function go(ym){
-    cur = clampYm(ym); draw();
+    cur = clampYm(ym); draw(); loadScores(cur);
     if (!SP[cur]) api("/future/api/month", { month: cur }).then(function(j){ SP[j.month] = j.special || {}; SPID[j.month] = j.special_ids || {}; if (j.month === cur) draw(); }).catch(function(){});
   }
 
@@ -287,12 +323,21 @@
     for (var d = 1; d <= days; d++) {
       var key = iso(y, m, d), ok = key >= ST.start && key <= ST.end, s = sp[key];
       var cls = CAL
-        ? "day cal" + (ok ? "" : " off") + (RV[key] ? " rv" : "") + ((seen[key] || PB[key]) ? " buy" : "") + (s ? " sp" : "")
+        ? "day cal" + (ok ? "" : " off") + (s ? " sp" : "")   // 振り返った日・買った日は小さな印（下の mk）
           + (key === ST.today ? " today" : "") + (key === sel ? " sel" : "")
         : "day" + (ok ? "" : " off") + (seen[key] ? " seen" : "") + (s ? " sp" : "") + (key === ST.today ? " today" : "")
           + (key === ST.birthdate ? " bd" : "") + (key === sel ? " sel" : "");
-      var b = el("button", cls, String(d)); b.type = "button";
-      var lab = m + "月" + d + "日" + (key === ST.today ? "（今日）" : "") + (key === ST.birthdate ? "（生まれた日）" : "")
+      var v = CAL && LG && SC[cur] && SC[cur][key] ? SC[cur][key][CAT] : null;
+      var b;
+      if (CAL) {
+        if (v != null) cls += " has lv" + lvOf(v);
+        b = el("button", cls); b.appendChild(el("span", "dn", String(d)));
+        if (v != null) b.appendChild(el("span", "sv", String(v)));
+        if (RV[key]) b.appendChild(el("span", "r", "✓"));
+        if (seen[key] || PB[key]) b.appendChild(el("span", "b"));
+      } else b = el("button", cls, String(d));
+      b.type = "button";
+      var lab = m + "月" + d + "日" + (key === ST.today ? "（今日）" : "") + (v != null ? "・" + catLabel() + " " + v + "点" : "") + (key === ST.birthdate ? "（生まれた日）" : "")
               + (CAL ? ((RV[key] ? "（振り返った日）" : "") + ((seen[key] || PB[key]) ? "（買ったことのある日）" : ""))
                      : (seen[key] ? "（前に見た日）" : "")) + (s ? "・大切な日：" + s.join("・") : "");
       b.setAttribute("aria-label", lab);
@@ -523,7 +568,7 @@
   // ふたりの相性：お相手を選ぶ → 選んだ日の確認（今の画面の流れをそのまま使う）
   function startPair(d){
     PRE_D = d; PAIR = true; PAYKEY = "future_pay_pair";
-    $("main").hidden = true; $("grow").hidden = true;
+    $("main").hidden = true;
     var back = el("button", "pback", "‹ 運勢カレンダーにもどる"); back.type = "button";
     back.addEventListener("click", function(){ location.replace(location.pathname + "?cal=1"); });
     $("plist").appendChild(back);
@@ -622,37 +667,51 @@
     });
   }
 
-  function growth(){
-    var n = CS.record_days || 0, list = CS.reviewed || [];
-    $("gn").textContent = String(n);
-    $("gplus").textContent = CS.month_added ? "今月 +" + CS.month_added : "";
-    var sq = $("gsq"); sq.innerHTML = "";
-    var show = list.slice(-60), newest = list.length ? list[list.length - 1] : null;
-    if (list.length > 60) sq.appendChild(el("span", "more", (list.length - 60) + "日 ＋"));
-    show.forEach(function(x){ var i = el("i", x === newest && x >= ymOf(ST.today) + "-01" ? "new" : null); i.title = x; sq.appendChild(i); });
-    $("gtext").textContent = CS.grow_text;
-    $("grow").hidden = false;
+  function catLabel(){ var c = (LG && LG.cats || []).filter(function(x){ return x.key === CAT; })[0]; return c ? c.label : "総合"; }
+  function drawCats(){
+    var box = $("cats"); box.innerHTML = "";
+    LG.cats.forEach(function(c){
+      var b = el("button", null, c.label); b.type = "button"; b.setAttribute("aria-pressed", c.key === CAT ? "true" : "false");
+      b.addEventListener("click", function(){ CAT = c.key; lsSet("cal_cat", CAT); drawCats(); draw(); });
+      box.appendChild(b);
+    });
+    box.hidden = false;
+  }
+  function drawLevels(){
+    var box = $("lvs"); box.innerHTML = "";
+    var c = LG.cuts;
+    LG.labels.forEach(function(t, i){
+      var r = i === 0 ? c[0] - 1 + "点まで" : i === c.length ? c[c.length - 1] + "点〜" : c[i - 1] + "〜" + (c[i] - 1);
+      var s2 = el("span", "lv" + (i + 1), t); s2.appendChild(el("small", null, r));
+      box.appendChild(s2);
+    });
+    box.hidden = false;
   }
   function calStart(){
     $("title").textContent = "運勢カレンダー"; document.title = "運勢カレンダー";
-    var lg = $("legend"); lg.innerHTML = "";
-    var a = el("span"); a.appendChild(el("span", "rv-l")); a.appendChild(document.createTextNode("振り返った日")); lg.appendChild(a);
-    var b2 = el("span"); b2.appendChild(el("span", "buy-l")); b2.appendChild(document.createTextNode("買ったことのある日")); lg.appendChild(b2);
+    var saved = lsGet("cal_cat"); if (saved) CAT = saved;
+    var lg = $("legend"); lg.innerHTML = ""; lg.className = "legend cal";
+    var a = el("span"); a.appendChild(el("span", "r-l", "✓ ")); a.appendChild(document.createTextNode("振り返った日")); lg.appendChild(a);
     var c2 = el("span", "sp-l", "★ 大切な日"); c2.id = "splegend"; lg.appendChild(c2);
+    var b2 = el("span"); b2.appendChild(el("span", "buy-l")); b2.appendChild(document.createTextNode("買ったことのある日")); lg.appendChild(b2);
     var d2 = el("span"); d2.appendChild(el("u")); d2.appendChild(document.createTextNode("今日")); lg.appendChild(d2);
+    $("lead").hidden = true;
+    var card = $("grid").parentNode, jp = document.querySelector(".jump"), qk = document.querySelector(".quick");
+    jp.className = "jump cal"; card.appendChild(jp); card.appendChild(qk);   // 開いてすぐカレンダー。年と月を選ぶのは下に
+    loadScores(ymNow());   // 今月の点数は、印と同時に読み始める
     api("/future/api/cal").then(function(j){
-      ST = j; CS = j;
+      ST = j; CS = j; LG = j.score_legend;
+      if (LG && LG.cats.every(function(x){ return x.key !== CAT; })) CAT = "overall";
       (j.bought || []).forEach(function(x){ seen[x] = true; });
       (j.reviewed || []).forEach(function(x){ RV[x] = true; });
       (j.pair_bought || []).forEach(function(x){ PB[x] = true; });
       (j.delivered || []).concat(j.shown || []).forEach(function(x){ DL[x] = true; });
-      $("sub").textContent = "日付を押すと、できることが出ます";   // 値段は日付を押したあとだけ。「その日」は使わない（12/14）
-      // 大切な日をミライに決めてもらう（相談）の入口（12/14 指示 6）。日付を押さなくても使える。値段はここでは出さない
-      $("askmirai").hidden = false;
-      $("askmirai").onclick = function(){ toLiff("sday=1&new=1&consult=1"); };
+      $("sub").textContent = "日付をタップすると、できることが出ます";   // 値段は日付を押したあとだけ
+      if (LG) { drawCats(); drawLevels(); }
+      $("cando").hidden = false; $("consult").hidden = false; $("consultn").hidden = false;
+      $("consult").onclick = function(){ toLiff("sday=1&new=1&consult=1"); };   // 今の相談の流れ（大切な日の画面）
       $("tobd").hidden = !j.birthdate || j.birthdate < j.start;
-      $("lead").textContent = "見たい日を選んでください。" + rangeText();
-      growth(); fillSelects();
+      fillSelects();
       $("main").hidden = false;
       go(ymOf(j.today));
     }).catch(function(e){ if (String(e.message) !== "login") fatal("ひらけませんでした。", "少し待ってから、もう一度お試しください。"); });
