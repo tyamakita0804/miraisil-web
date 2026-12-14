@@ -66,13 +66,13 @@
   }
   a.card:active {
     transform: scale(0.96);
-    border-color: #c9a94e;
+    border-color: var(--btn-bg);
     box-shadow: 0 1px 3px rgba(60, 52, 40, 0.06);
   }
 
   .symbol {
     font-family: "BIZ UDMincho", serif;
-    font-size: 34px; color: #a8720f; line-height: 1;
+    font-size: 34px; color: var(--btn-ink); line-height: 1;
   }
   .name {
     font-family: "BIZ UDMincho", serif;
@@ -88,6 +88,7 @@
     font-size: 11px; color: #b3ae9f; letter-spacing: 0.08em;
   }
 </style>
+<link rel="stylesheet" href="/liff-theme/buttons.css">   <!-- 金色はここで決める（12/15） -->
 </head>
 <body>
 <div class="wrap">

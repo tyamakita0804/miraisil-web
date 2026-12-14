@@ -1,25 +1,25 @@
 /* 大切な日（sday/）と振り返り（review/）の共通の色（2026-11-23）。
    どちらの画面も色はこのファイルだけで決める。画面の側で色の値を書かない（変数を使う）。
-   金は朝のカード（LINE の Flex）の主なボタンと同じ #C9A94E（dataunsei-automation の mirai_image._GOLD）。
+   金は buttons.css の --btn-bg（LINE のカードと同じ淡い金・dataunsei-automation の brand_colors.GOLD）。
    金の文字・点数の棒だけは、同じ色味（色相 44°）のまま濃くして読みやすさを保つ。
    ボタンの色は buttons.css の1か所で決める（12/14 夜）。 */
 @import url("buttons.css");
 :root{
   /* 金 */
-  --gold:#C9A94E;        /* 朝のカードのボタンと同じ。主なボタン・枠・選んだ日・印 */
+  --gold:var(--btn-bg);      /* 主なボタン・枠・選んだ日・印（12/15 淡い金に・buttons.css） */
   --frame:var(--btn-line);   /* カードの細い枠（12/14 夜 ボタンと同じ淡い金・buttons.css） */
   --btn-gold:var(--btn-bg);   /* 旧名。ボタンの色は buttons.css（12/14 夜 淡いシャンパンゴールドに） */
-  --gold-text:#856D29;   /* 金の文字（アイボリーの上で 4.9） */
-  --gold-deep:#856D29;   /* 値段など大きな金の数字 */
-  --bar:#947A2D;         /* 点数の棒（下地との比 3.3） */
+  --gold-text:var(--btn-ink);   /* 金色の文字は茶色（12/15・buttons.css） */
+  --gold-deep:var(--btn-ink);   /* 値段など大きな数字も茶色（12/15） */
+  --bar:var(--btn-bg);       /* 点数の棒（12/15 淡い金に） */
   --track:#EFE6D2;       /* 点数の棒の下地 */
-  --gold-soft:#EADBB4;
+  --gold-soft:var(--btn-bg);
   /* 地 */
   --page-bg:linear-gradient(180deg,#F3EBDC 0%,#F8F3EA 240px,#F8F3EA 100%);
   --ivory:#F8F3EA; --paper:#FFFCF5; --card:#FFFCF5;
   --tint:#F4EDDF;        /* カレンダーの日の地 */
   --cream-tint:#FBF3E2;  /* 選んだタイルの地 */
-  --done:#F5E6BC;        /* 振り返りのカレンダーの記録済みの日 */
+  --done:var(--btn-bg);      /* 振り返りのカレンダーの記録済みの日（12/15 淡い金に） */
   --line:#E6DCC8;        /* 白いボタン・タイルの線 */
   --off:#CDC4B2;         /* 選べない日の数字 */
   /* 文字 */
@@ -36,9 +36,9 @@
   --lv3:#EEE4D2; --lv3-ink:#7C6A4D; --lv3-soft:#F8F4EC; --lv3-faint:#B8AA92;   /* ふつう */
   --lv4:#FADCCB; --lv4-ink:#A0614A; --lv4-soft:#FDF0E8; --lv4-faint:#D3A592;   /* 好調 */
   --lv5:#F6CFD7; --lv5-ink:#A24F66; --lv5-soft:#FCEBEF; --lv5-faint:#D59AAA;   /* 絶好調 */
-  --champ:#D8C394;       /* 大切な日の縁（シャンパンゴールド） */
+  --champ:var(--btn-bg);     /* 大切な日の縁（シャンパンゴールド・buttons.css） */
   --sday-bg:linear-gradient(160deg,#FFFCF4 0%,#F5EBD3 100%);   /* 大切な日のマス */
-  --icon:#B39762;        /* 細い線の印（全部この色） */
+  --icon:var(--btn-bg);      /* 細い線の印（全部この色・12/15 淡い金に） */
   --hair:#EBE3D6;        /* 細い線 */
   --good:#3f7d5a; --good-bg:#e7f2eb; --bad:#9a4b3c; --bad-bg:#f7e9e5;
   --shadow:0 6px 20px rgba(90,70,30,.08);

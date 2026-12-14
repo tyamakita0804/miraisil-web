@@ -16,7 +16,7 @@
      背景はミライの既存画像を強くぼかしたもの（商品ごとに画像を変える）。 */
   :root{
     --navy:#2f3768; --navy-2:#3f4a8f; --indigo-2:#5662a8;
-    --gold:#c4a462; --gold-soft:#ecdfbf;
+    --gold:var(--btn-bg); --gold-soft:var(--btn-bg);   /* 暗い地の上の金は淡い金（buttons.css・12/15） */
     --ink-on-dark:#ffffff; --sub-on-dark:rgba(255,255,255,.82);
     --glass:rgba(255,255,255,.13); --glass-line:rgba(255,255,255,.22);
   }
@@ -34,7 +34,7 @@
   .app{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
        padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
-  .pill{border:1px solid rgba(236,223,191,.55);color:var(--gold-soft);border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.06)}
+  .pill{border:1px solid rgba(216,195,148,.55);color:var(--gold-soft);border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.06)}
   .prog{font-size:15px;color:var(--gold-soft);letter-spacing:.06em;white-space:nowrap}
   .test{background:#8a2a2a;color:#fff;border-radius:999px;font-size:12px;padding:2px 10px;white-space:nowrap}
   .bar{height:4px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:8px;overflow:hidden}
@@ -54,14 +54,14 @@
   .back{display:block;text-align:center;margin:8px auto 4px;padding:12px 10px;color:var(--sub-on-dark);opacity:.8;font-size:14px;font-weight:400;text-decoration:none}   /* 12/14 案A：トークに戻るは小さな文字だけ */
   .opt span{flex:1}
   .opt::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--gold);border-top:2px solid var(--gold);transform:rotate(45deg);opacity:.85}
-  .opt:active,.opt.on{background:rgba(236,223,191,.16)}
+  .opt:active,.opt.on{background:rgba(216,195,148,.16)}
   .opt.sub{color:var(--sub-on-dark);font-size:16px;min-height:50px}
   .opt:disabled{opacity:.5}
 
   .form{padding:16px 16px 18px}
   .form + .opt{border-top:1px solid var(--glass-line)}
   textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255,.92);color:#2a2d45;border:none;border-radius:14px;padding:12px 14px;font-size:18px;line-height:1.6}
-  textarea:focus,select:focus{outline:3px solid rgba(236,223,191,.8)}
+  textarea:focus,select:focus{outline:3px solid rgba(216,195,148,.8)}
   .count{font-size:13px;color:var(--sub-on-dark);text-align:right;margin-top:4px}
   .selects{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
   .selects.two{grid-template-columns:1fr 1fr}

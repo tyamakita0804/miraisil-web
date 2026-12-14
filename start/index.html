@@ -19,9 +19,9 @@
     --navy:#2f3768;      /* 見出し・濃い文字（クリーム地で10.6:1） */
     --navy-2:#3f4a8f;    /* 主色インディゴ（白文字で8.1:1） */
     --indigo-2:#5662a8;
-    --gold:#c4a462;      /* 控えめな金。枠・印・バーの先 */
-    --gold-soft:#ecdfbf;
-    --gold-text:#7d5f1e; /* 金の文字（クリーム地・淡紺地とも4.5:1以上） */
+    --gold:var(--btn-bg);      /* 金（buttons.css・12/15 淡い金に）。枠・印・バーの先 */
+    --gold-soft:var(--btn-bg);
+    --gold-text:var(--btn-ink); /* 金色の文字は茶色（buttons.css・12/15） */
     --tint:#eef0f8;      /* 淡いインディゴ */
     --cream-tint:#fbf3e2;/* 選択中など */
     --ivory:#fbf8f1; --paper:#ffffff; --ink:#34374d; --muted:#666a80; --line:#e4e2ec;
@@ -52,7 +52,7 @@
   .bar{position:relative;height:14px;border-radius:999px;background:rgba(255,255,255,.95);margin-top:4px;overflow:hidden}
   .bar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--navy-2),#6d78b8 85%,var(--gold));border-radius:999px;transition:width .6s ease}
   .bar .empty{position:absolute;top:0;bottom:0;right:0;border-radius:0 999px 999px 0;opacity:0;transition:opacity .4s}
-  .bar.glow .empty{opacity:1;background:rgba(236,223,191,.9);box-shadow:0 0 10px rgba(196,164,98,.7);animation:pulse 1.6s ease-in-out infinite}
+  .bar.glow .empty{opacity:1;background:rgba(216,195,148,.9);box-shadow:0 0 10px rgba(216,195,148,.7);animation:pulse 1.6s ease-in-out infinite}
   .bar.together .empty{opacity:1;background:repeating-linear-gradient(45deg,rgba(86,98,168,.22) 0 6px,rgba(255,255,255,.7) 6px 12px)}
   @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
   .meter-note{font-size:clamp(12px,3.8vw,14px);color:var(--gold-text);text-align:right;min-height:0;margin-top:2px}
@@ -658,7 +658,7 @@
     days.forEach(function(d,i){
       var last = days.length - 1; if (i % 3 === 0 || (i === last && last % 3 >= 2)) { var dt = d.date.split("-"); labels += '<text x="'+x(i)+'" y="'+(H-12)+'" font-size="13" fill="#666a80" text-anchor="'+(i === last ? 'end' : 'middle')+'">'+(+dt[1])+'/'+(+dt[2])+'</text>'; }
     });
-    var dots = days.map(function(d,i){ return '<circle cx="'+x(i)+'" cy="'+y(d.overall)+'" r="'+(i===bi?7:3.5)+'" fill="'+(i===bi?'#c4a462':'#3f4a8f')+'" stroke="#fff" stroke-width="'+(i===bi?2:1)+'"/>'; }).join("");
+    var dots = days.map(function(d,i){ return '<circle cx="'+x(i)+'" cy="'+y(d.overall)+'" r="'+(i===bi?7:3.5)+'" style="fill:'+(i===bi?'var(--btn-bg)':'#3f4a8f')+'" stroke="#fff" stroke-width="'+(i===bi?2:1)+'"/>'; }).join("");
     var bx = Math.min(Math.max(x(bi), L + 34), W - R - 34);
     var tag = '<rect x="'+(bx-34)+'" y="4" width="68" height="22" rx="11" fill="#3f4a8f"/><text x="'+bx+'" y="20" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">いちばん</text>';
     var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="これからの7日間の総合運">' + g +
