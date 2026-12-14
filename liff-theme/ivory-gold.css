@@ -36,6 +36,7 @@
   --lv5:#B2412A; --lv5-soft:#F9DED5; --lv5-faint:#D88570;   /* 絶好調 */
   --sday-bg:linear-gradient(135deg,#FFF7DD 0%,#F6DC8E 100%);   /* 大切な日のマス */
   --today-ink:#2B2418;   /* 今日のしるし */
+  --sel:#2F4F8F;         /* 選んでいる日の輪（紺） */
   --good:#3f7d5a; --good-bg:#e7f2eb; --bad:#9a4b3c; --bad-bg:#f7e9e5;
   --shadow:0 6px 20px rgba(90,70,30,.08);
   --shadow-strong:0 10px 28px rgba(90,70,30,.14);
