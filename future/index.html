@@ -108,6 +108,35 @@
   .calm .nav-btn{border:1px solid var(--hair);color:var(--icon);font-size:18px}
   .calm .qbtn,.calm .jump select{border:1px solid var(--hair);font-weight:500}
   .calm .qbtn{color:var(--icon)}
+  /* 月の選び方（12/14 夜 てつさん指示）：見出しを押すと年と月を選ぶ。今日・生まれた日は見出しのすぐ下に小さく */
+  .ymbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;border-radius:10px;padding:6px 10px;cursor:pointer;font-family:inherit}
+  .ymbtn:active,.ymbtn[aria-expanded="true"]{background:#FBF5E9}
+  .ymbtn svg{color:var(--icon);transition:transform .2s}
+  .ymbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .calm .cal-nav{margin-bottom:2px}
+  .quick.cal{justify-content:center;gap:8px;margin:0 2px 8px}
+  .calm .quick.cal .qbtn{flex:none;min-height:30px;padding:2px 14px;border:1px solid var(--btn-line);background:#fff;color:var(--btn-ink);font-size:13px;font-weight:500;line-height:1.4}
+  .ympick{border:1px solid var(--hair);border-radius:14px;background:#fff;padding:10px 10px 12px;margin:0 2px 10px}
+  .ympick .yr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .ympick .yr b{font-size:17px;color:var(--ink)}
+  .ympick .yr button{width:36px;height:36px;border-radius:50%;border:1px solid var(--hair);background:#fff;color:var(--icon);font-size:16px;cursor:pointer}
+  .ympick .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .ympick .ms button{min-height:38px;border-radius:10px;border:1px solid var(--hair);background:#fff;font-size:15px;color:var(--ink);cursor:pointer;font-family:inherit}
+  .ympick .ms button.on{border-color:var(--btn-line);background:#FBF5E9;font-weight:700}
+  .ympick button:disabled{opacity:.3;cursor:default}
+  /* カレンダーと選んだ日の欄がなるべく下がらないように（12/14 夜 てつさん指示 4）：上の見出し・運の切り替え・色の見本を小さく */
+  .calm .wrap{padding-top:10px}
+  .calm .head{gap:10px;margin:0 0 10px}
+  .calm .head img{width:42px;height:42px}
+  .calm .head h1{font-size:20px;line-height:1.35}
+  .calm .head .sub{font-size:13px;margin-top:0}
+  .calm .card{padding:10px 10px 12px}
+  .calm .cats{margin-bottom:6px}
+  .calm .cats button{min-height:34px}
+  .calm .lvs{margin-top:8px;gap:3px}
+  .calm .lvs span{font-size:11px;padding:1px 0;line-height:1.25;border-radius:6px}
+  .calm .lvs small{font-size:9.5px}
+  .calm .shade{font-size:11.5px;margin-top:6px;line-height:1.5}
   .cats{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}
   .cats button{min-height:38px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;padding:0}
   .cats button[aria-pressed="true"]{background:#FBF5E9;border-color:var(--champ);color:var(--ink);font-weight:700}
@@ -337,6 +366,7 @@
   }
 
   function go(ym){
+    if (CAL) closeYm();
     cur = clampYm(ym); draw(); loadScores(cur);
     if (!SP[cur]) api("/future/api/month", { month: cur }).then(function(j){ SP[j.month] = j.special || {}; SPID[j.month] = j.special_ids || {}; if (j.month === cur) draw(); }).catch(function(){});
   }
@@ -750,8 +780,16 @@
     var saved = lsGet("cal_cat"); if (saved) CAT = saved;
     $("legend").hidden = true;   // 印の説明は使わない（大切な日は細い線の星とシャンパンゴールドの縁・今日は「今日」の札）
     $("lead").hidden = true;
-    var card = $("grid").parentNode, jp = document.querySelector(".jump"), qk = document.querySelector(".quick");
-    jp.className = "jump cal"; $("main").appendChild(jp); $("main").appendChild(qk);   // カレンダーのすぐ下は選んだ日の欄。年と月を選ぶのはいちばん下に
+    // 月の選び方（12/14 夜 てつさん指示）：年と月の2つの選択欄はやめ、見出し「2026年12月」を押すと年と月を選ぶ。
+    // 「今日」「生まれた日」は見出しのすぐ下に小さく。カレンダーと選んだ日の欄がなるべく下がらないように
+    var jp = document.querySelector(".jump"), qk = document.querySelector(".quick"), nav = document.querySelector(".cal-nav");
+    jp.hidden = true;
+    qk.className = "quick cal"; nav.parentNode.insertBefore(qk, nav.nextSibling);
+    var ymb = el("button", "ymbtn"); ymb.type = "button"; ymb.setAttribute("aria-expanded", "false"); ymb.setAttribute("aria-label", "年と月を選ぶ");
+    $("ym").parentNode.insertBefore(ymb, $("ym")); ymb.appendChild($("ym"));
+    ymb.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+    var yp = el("div", "ympick"); yp.id = "ympick"; yp.hidden = true; qk.parentNode.insertBefore(yp, qk.nextSibling);
+    ymb.addEventListener("click", function(){ if (!ST) return; yp.hidden ? openYm(+cur.slice(0, 4)) : closeYm(); });
     loadScores(ymNow());   // 今月の点数は、印と同時に読み始める
     api("/future/api/cal").then(function(j){
       ST = j; CS = j; LG = j.score_legend;
@@ -769,6 +807,27 @@
       $("main").hidden = false;
       go(ymOf(j.today));
     }).catch(function(e){ if (String(e.message) !== "login") fatal("ひらけませんでした。", "少し待ってから、もう一度お試しください。"); });
+  }
+
+  function closeYm(){ var yp = $("ympick"); if (yp) yp.hidden = true; var b = document.querySelector(".ymbtn"); if (b) b.setAttribute("aria-expanded", "false"); }
+  function openYm(y){
+    var yp = $("ympick"), lo = ymOf(ST.start), hi = ymOf(ST.end), y0 = +lo.slice(0, 4), y1 = +hi.slice(0, 4);
+    y = Math.max(y0, Math.min(y1, y));
+    yp.innerHTML = "";
+    var yr = el("div", "yr"), pv = el("button", null, "‹"), nx = el("button", null, "›");
+    pv.type = nx.type = "button"; pv.setAttribute("aria-label", "前の年"); nx.setAttribute("aria-label", "次の年");
+    pv.disabled = y <= y0; nx.disabled = y >= y1;
+    pv.addEventListener("click", function(){ openYm(y - 1); }); nx.addEventListener("click", function(){ openYm(y + 1); });
+    yr.appendChild(pv); yr.appendChild(el("b", null, y + "年")); yr.appendChild(nx); yp.appendChild(yr);
+    var ms = el("div", "ms");
+    for (var m = 1; m <= 12; m++) (function(m){
+      var key = y + "-" + pad(m), b = el("button", key === cur ? "on" : null, m + "月"); b.type = "button";
+      b.disabled = key < lo || key > hi;
+      b.addEventListener("click", function(){ closeYm(); go(key); });
+      ms.appendChild(b);
+    })(m);
+    yp.appendChild(ms); yp.hidden = false;
+    document.querySelector(".ymbtn").setAttribute("aria-expanded", "true");
   }
 
   $("prev").addEventListener("click", function(){ go(ymAdd(cur, -1)); });
