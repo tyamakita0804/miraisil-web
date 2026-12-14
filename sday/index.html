@@ -156,7 +156,7 @@
 <body>
 <div class="wrap">
   <div class="head">
-    <img src="/start/img/mirai.png" alt="ミライ">
+    <img src="/start/img/mirai_icon.png" alt="ミライ">
     <div><h1 id="h1">大切な日</h1><div class="sub" id="sub" hidden></div></div>
   </div>
   <div id="view"><div class="loading" role="status"><div class="spin"></div>読み込んでいます…</div></div>
@@ -645,7 +645,7 @@
   function done(d){
     var v = screen(true); W = {};
     var box = el("div", "done");
-    var img = el("img"); img.src = "/start/img/mirai.png"; img.alt = "ミライ"; box.appendChild(img);
+    var img = el("img"); img.src = "/start/img/mirai_icon.png"; img.alt = "ミライ"; box.appendChild(img);
     box.appendChild(el("h2", null, d.text));
     v.appendChild(box);
     if (d.fortune) {
