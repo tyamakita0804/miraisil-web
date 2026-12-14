@@ -163,7 +163,8 @@
     (actions || []).forEach(function(a) {
       var el = document.createElement("a");
       el.href = a.href; el.textContent = a.label;
-      el.style.cssText = "display:block;margin-top:14px;padding:16px;border-radius:999px;font-weight:700;font-size:19px;text-decoration:none;text-align:center;" +
+      el.style.cssText = a.kind === "back" ? "display:block;margin-top:28px;padding:12px 10px;font-weight:400;font-size:14px;text-decoration:none;text-align:center;color:#9A9184" :   // 12/14 案A：トークに戻るは灰色の小さな文字だけ
+        "display:block;margin-top:14px;padding:16px;border-radius:999px;font-weight:700;font-size:19px;text-decoration:none;text-align:center;" +
         (a.kind === "line" ? "background:#06C755;color:#fff;box-shadow:0 8px 20px rgba(6,199,85,.25)" : a.kind === "gold" ? "background:linear-gradient(120deg,#3f4a8f,#5662a8);color:#fff" : "background:#fff;border:2px solid #c3c6db;color:#3f4a8f");
       if (a.note) { var n = document.createElement("p"); n.textContent = a.note; n.style.cssText = "font-size:14px;color:#666a80;margin:8px 4px 0;line-height:1.7"; box.appendChild(el); box.appendChild(n); return; }
       box.appendChild(el);
@@ -230,7 +231,7 @@
         goScreen("/kantei/");
       })
       .catch(function() {
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。トークで「面談を再開」と送ると、トークで続けることもできます。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。トークで「面談を再開」と送ると、トークで続けることもできます。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 
@@ -255,10 +256,10 @@
       .catch(function(e) {
         if (e && e.members) { membersOnly("運勢を振り返る", ""); return; }   // 12/21 から：会員でない人（12/9）
         if (e && e.closed) {
-          startView("準備中です", "運勢の振り返りの新しい画面は、まだお使いいただけません。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+          startView("準備中です", "運勢の振り返りの新しい画面は、まだお使いいただけません。", [{ href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
           return;
         }
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 
@@ -293,10 +294,10 @@
       .catch(function(e) {
         if (e && e.members) { membersOnly("大切な日を登録する", e.price); return; }
         if (e && e.closed) {
-          startView("準備中です", "大切な日の画面は、まだお使いいただけません。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+          startView("準備中です", "大切な日の画面は、まだお使いいただけません。", [{ href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
           return;
         }
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 
@@ -311,7 +312,7 @@
     startView("会員の方のための機能です",
       name + "は、会員向けの機能です。会員登録のうえ、ご利用ください。",   // 「会員なら無料」と書かない（2026-11-26）
       [{ href: CHAT_URL + "?" + encodeURIComponent("会員登録"), label: "会員登録へ進む", kind: "line" },
-       { href: CHAT_URL, label: "LINEのトークに戻る", kind: "ghost" }]);
+       { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
   }
 
   var FUTURE_LOGIN_API = "https://miraisil-webhook.onrender.com/future/api/login";
@@ -335,10 +336,10 @@
       .catch(function(e) {
         if (e && e.members) { membersOnly(fname, e.price); return; }
         if (e && e.closed) {
-          startView("準備中です", fname + "は、いま準備しています。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+          startView("準備中です", fname + "は、いま準備しています。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
           return;
         }
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 
@@ -360,10 +361,10 @@
       })
       .catch(function(e) {
         if (e && e.closed) {
-          startView("準備中です", "カードの登録は、いま準備しています。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+          startView("準備中です", "カードの登録は、いま準備しています。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
           return;
         }
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 
@@ -385,10 +386,10 @@
       })
       .catch(function(e) {
         if (e && e.closed) {
-          startView("準備中です", "いまはこちらでお支払いできません。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+          startView("準備中です", "いまはこちらでお支払いできません。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
           return;
         }
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 
@@ -409,10 +410,10 @@
       })
       .catch(function(e) {
         if (e && e.closed) {
-          startView("準備中です", "いまはこちらでお申し込みできません。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+          startView("準備中です", "いまはこちらでお申し込みできません。もうしばらくお待ちください。", [{ href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
           return;
         }
-        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "LINEのトークに戻る", kind: "line" }]);
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
       });
   }
 

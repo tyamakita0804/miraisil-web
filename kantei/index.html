@@ -49,6 +49,8 @@
   .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:14px 18px;background:none;border:none;text-align:left;
        color:#fff;font-size:clamp(17px,5vw,19px);line-height:1.5;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .opt + .opt{border-top:1px solid var(--glass-line)}
+  .sheet:has(> .back:only-child){background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}   /* 戻るだけのときは枠を出さない */
+  .back{display:block;text-align:center;margin:8px auto 4px;padding:12px 10px;color:var(--sub-on-dark);opacity:.8;font-size:14px;font-weight:400;text-decoration:none}   /* 12/14 案A：トークに戻るは小さな文字だけ */
   .opt span{flex:1}
   .opt::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--gold);border-top:2px solid var(--gold);transform:rotate(45deg);opacity:.85}
   .opt:active,.opt.on{background:rgba(236,223,191,.16)}
@@ -174,7 +176,7 @@
     var sh = $("sheet"); sh.innerHTML = ""; sh.className = "sheet fade";
     void sh.offsetWidth;
     if (sc.status === "done" || sc.status === "stopped" || sc.status === "none") {
-      var a = el("a", "opt link"); a.href = CHAT_URL; a.onclick = toChat; a.appendChild(el("span", "", "トークに戻る"));
+      var a = el("a", "back"); a.href = CHAT_URL; a.onclick = toChat; a.appendChild(el("span", "", "トークに戻る"));
       sh.appendChild(a);
       bx(); window.scrollTo(0, 0); return;
     }
@@ -288,7 +290,7 @@
   function fatal(title, sub){
     $("q").textContent = title; $("lead").textContent = sub || ""; $("lead").hidden = !sub;
     var sh = $("sheet"); sh.innerHTML = "";
-    var a = el("a", "opt link"); a.href = CHAT_URL; a.onclick = toChat; a.appendChild(el("span", "", "トークに戻る")); sh.appendChild(a);
+    var a = el("a", "back"); a.href = CHAT_URL; a.onclick = toChat; a.appendChild(el("span", "", "トークに戻る")); sh.appendChild(a);
   }
 
   function start(){
