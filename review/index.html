@@ -30,7 +30,7 @@
   /* カレンダー */
   .cal-nav{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
   .cal-nav b{font-size:19px;color:var(--navy)}
-  .nav-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--frame);background:#fff;color:var(--gold-text);font-size:20px;cursor:pointer}
+  .nav-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--btn-line);background:#fff;color:var(--btn-ink);font-size:20px;cursor:pointer}
   .nav-btn:disabled{opacity:.3;cursor:default}
   .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
   .wd{font-size:13px;color:var(--muted);padding:2px 0}
@@ -79,7 +79,7 @@
   .memo textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:16px;line-height:1.6;resize:vertical;background:#fdfcf9}
   .memo .mrow{margin-top:4px;font-size:13px;color:var(--muted);text-align:right}
   /* 保存は一番下のこのボタン1つだけ（2026-11-25）。評価を選ぶまでは薄く表示して押せない */
-  .savebtn{display:block;width:100%;margin-top:14px;min-height:50px;border:none;border-radius:999px;background:var(--btn-gold);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
+  .savebtn{display:block;width:100%;margin-top:14px;min-height:50px;border:none;border-radius:999px;background:var(--btn-bg);color:var(--btn-ink);font-weight:700;font-size:17px;cursor:pointer}
   .savebtn:disabled{opacity:.4;cursor:default}
   .savehint{margin:6px 4px 0;font-size:13px;color:var(--muted);text-align:center}
   /* 保存していない内容があるときの確かめ（2026-11-25） */
@@ -88,8 +88,8 @@
   .dlg p{font-size:16px;line-height:1.7;margin:0 0 14px;color:var(--ink)}
   .dlg .row{display:flex;gap:8px}
   .dlg button{flex:1;min-height:46px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer}
-  .dlg .stay{background:var(--btn-gold);border:none;color:var(--ink)}
-  .dlg .leave{background:#fff;border:1.5px solid var(--frame);color:var(--gold-text)}
+  .dlg .stay{background:var(--btn-bg);border:none;color:var(--btn-ink)}
+  .dlg .leave{background:#fff;border:1.5px solid var(--btn-line);color:var(--btn-ink)}
   .saved{margin:12px 4px 0;font-size:16px;color:var(--good);font-weight:700}
   .more{display:inline-block;margin:6px 4px 0;border:none;background:none;color:var(--gold-text);font-size:14px;cursor:pointer;padding:2px 0;text-decoration:underline}
 
