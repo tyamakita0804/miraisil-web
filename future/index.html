@@ -554,7 +554,8 @@
       e.style.display = "flex"; e.style.flexDirection = lay === "vertical" ? "column" : "row";
       if (lay === "baseline") e.style.alignItems = "baseline";
       if (n.backgroundColor) e.style.background = n.backgroundColor;
-      if (n.cornerRadius) e.style.borderRadius = css(px(n.cornerRadius, 0));
+      if (n.cornerRadius) { e.style.borderRadius = css(px(n.cornerRadius, 0)); e.style.overflow = "hidden"; }
+      if (n.width) e.style.width = css(px(n.width, 0));   // 丸いアイコンの枠（56px）。無いと中の絵が全幅に広がる
       if (n.borderColor) e.style.border = (n.borderWidth ? css(px(n.borderWidth, 1)) : "1px") + " solid " + n.borderColor;
       if (n.paddingAll != null) e.style.padding = css(px(n.paddingAll, 0));
       if (n.paddingStart != null) e.style.paddingLeft = css(px(n.paddingStart, 0));
@@ -578,7 +579,7 @@
     } else if (n.type === "image") {
       e = document.createElement("img"); e.src = n.url; e.alt = ""; e.loading = "lazy";
       if (n.aspectRatio) { var r = n.aspectRatio.split(":"); e.style.aspectRatio = r[0] + " / " + r[1]; e.style.objectFit = n.aspectMode === "cover" ? "cover" : "contain"; }
-      e.style.width = "100%";
+      e.style.width = "100%"; e.style.display = "block";
     } else if (n.type === "separator") {
       e = document.createElement("div"); e.style.borderTop = "1px solid " + (n.color || "#E6DCC8");
     } else if (n.type === "filler") {
