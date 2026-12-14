@@ -27,12 +27,15 @@
   /* そのほか */
   --sun:#b0574a; --sat:#4a63b0;   /* 曜日の日・土 */
   --mark:#b4533c;        /* 振り返りのカレンダーの大切な日の★ */
-  /* 運勢カレンダーの点数の5段階（朝のカードの今日の流れと同じ区切り・12/14）：充電〜絶好調。地と文字 */
-  --lv1-bg:#DFE3EC; --lv1-ink:#3F4A6B;   /* 充電（静かな青灰） */
-  --lv2-bg:#ECE7DC; --lv2-ink:#5A5141;   /* 準備 */
-  --lv3-bg:#F6EFDD; --lv3-ink:#4A3F28;   /* ふつう */
-  --lv4-bg:#EED793; --lv4-ink:#3B2F10;   /* 好調 */
-  --lv5-bg:#D4AE45; --lv5-ink:#231B08;   /* 絶好調 */
+  /* 運勢カレンダーの点数の5段階（朝のカードの今日の流れと同じ区切り・12/14）：充電〜絶好調。
+     濃い色（--lvN）＝振り返った日（白い太字）、薄い色（-soft の地・-faint の文字）＝まだ振り返っていない日 */
+  --lv1:#56658C; --lv1-soft:#E6E9F1; --lv1-faint:#8E99B5;   /* 充電 */
+  --lv2:#7E715C; --lv2-soft:#EEEAE2; --lv2-faint:#A79C89;   /* 準備 */
+  --lv3:#9C7A2E; --lv3-soft:#F4ECD8; --lv3-faint:#BCA46C;   /* ふつう */
+  --lv4:#B76D14; --lv4-soft:#FBE8CC; --lv4-faint:#D29B55;   /* 好調 */
+  --lv5:#B2412A; --lv5-soft:#F9DED5; --lv5-faint:#D88570;   /* 絶好調 */
+  --sday-bg:linear-gradient(135deg,#FFF7DD 0%,#F6DC8E 100%);   /* 大切な日のマス */
+  --today-ink:#2B2418;   /* 今日のしるし */
   --good:#3f7d5a; --good-bg:#e7f2eb; --bad:#9a4b3c; --bad-bg:#f7e9e5;
   --shadow:0 6px 20px rgba(90,70,30,.08);
   --shadow-strong:0 10px 28px rgba(90,70,30,.14);
