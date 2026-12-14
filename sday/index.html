@@ -345,7 +345,7 @@
       top.appendChild(nb);
       top.appendChild(el("div", "left", it.days === 0 ? "今日" : ("あと" + it.days + "日")));
       c.appendChild(top);
-      c.appendChild(el("div", "when", it.when));
+      c.appendChild(el("div", "when", it.when.replace(/・(今日|明日|あと\d+日)$/, "")));   // 「あと〇日」は右上に出ているので、日付の行には出さない（12/14 夜 てつさん指示）
       if (!it.covered) c.appendChild(el("div", "warn", "次の大切な日の分は、まだ始めていません（カウントダウンとミライのことばは止まっています）"));
       var row = el("div", "row");
       row.appendChild(btn("sbtn gold", "くわしく ›", function(){ dayView(it); }));
@@ -353,13 +353,13 @@
       if (it.covered && it.fortune) row.appendChild(btn("sbtn", "この日の運勢を見る", function(){ seeFortune(it.id, this); }));
       row.appendChild(btn("sbtn", "日付を変える", function(){ moveDay(it); }));
       var cf = el("div", "confirm"); cf.hidden = true;
-      row.appendChild(btn("sbtn", "消す", function(){ cf.hidden = false; }));
+      row.appendChild(btn("sbtn", "削除する", function(){ cf.hidden = false; }));   // ほかの画面と同じ言葉（12/14 夜）
       if (it.reconsult) row.appendChild(btn("sbtn gold", "ミライと相談し直す", function(){ startReconsult(it); }));
       c.appendChild(row);
-      cf.appendChild(document.createTextNode("「" + it.display + "」を消しますか？元に戻せません。お支払い済みの代金は返金されません。"));
+      cf.appendChild(document.createTextNode("「" + it.display + "」を削除しますか？元に戻せません。お支払い済みの代金は返金されません。"));
       var cr = el("div", "row");
       cr.appendChild(btn("sbtn", "やめる", function(){ cf.hidden = true; }));
-      cr.appendChild(btn("sbtn danger", "消す", function(){
+      cr.appendChild(btn("sbtn danger", "削除する", function(){
         this.disabled = true;
         api("/sday/api/delete", { id: it.id }).then(function(j){ ST = j; home(); toast("「" + it.display + "」を消しました。"); }).catch(fail);
       }));
