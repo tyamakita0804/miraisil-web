@@ -608,7 +608,7 @@
            go: function(){ if (showCard) viewDay(d); else ask(d); } });
     prow({ icon: "pair", label: "この日のふたりの相性を見る", note: yen(P.pair), go: function(){ startPair(d); } });
     prow({ icon: "review", label: "この日の運勢を振り返る",
-           note: k.future ? "この日が来たら" : !k.canReview ? "90日まで" : "無料",
+           note: k.future ? "この日が来たら" : !k.canReview ? "90日以内の日だけ" : "無料",
            go: k.canReview && !k.future ? function(){ toLiff("review=1&d=" + d); } : null });
     if (sid) prow({ icon: "star", label: "大切な日の画面を開く", note: "", go: function(){ toLiff("sday=1&day=" + sid); } });
     else prow({ icon: "star", label: "この日を大切な日に登録する", note: k.future ? yen(P.sday) : "先の日だけ",
