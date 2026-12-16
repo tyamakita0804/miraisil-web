@@ -98,7 +98,7 @@
   .wait .steps li.now::before{border-color:var(--btn-bg,#D8C394);border-top-color:transparent;animation:pw-spin .9s linear infinite}
   .wait .steps li.done{color:var(--ink)}
   .wait .steps li.done::before{background:var(--btn-bg,#D8C394);border-color:var(--btn-bg,#D8C394)}
-  .wait .steps li.done::after{content:"✓";position:absolute;left:6px;top:50%;margin-top:-10px;font-size:11px;color:var(--btn-ink,#5A4527);font-weight:700}
+  .wait .steps li.done::after{content:"";position:absolute;left:9px;top:50%;width:4px;height:8px;margin-top:-6px;border:solid var(--btn-ink,#5A4527);border-width:0 2px 2px 0;transform:rotate(45deg)}
   .wait .eta{font-size:14px;color:var(--muted);margin-top:12px}
   .wait .note{font-size:14px;color:var(--muted);margin-top:6px}
   @keyframes pw-spin{to{transform:rotate(360deg)}}

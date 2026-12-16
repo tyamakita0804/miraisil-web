@@ -102,7 +102,7 @@
   .think .tsteps li.now::before{border-color:var(--btn-bg,#D8C394);border-top-color:transparent;animation:tw-spin .9s linear infinite}
   .think .tsteps li.done{color:var(--ink)}
   .think .tsteps li.done::before{background:var(--btn-bg,#D8C394)}
-  .think .tsteps li.done::after{content:"✓";position:absolute;left:6px;top:50%;margin-top:-10px;font-size:11px;color:var(--btn-ink,#5A4527);font-weight:700}
+  .think .tsteps li.done::after{content:"";position:absolute;left:9px;top:50%;width:4px;height:8px;margin-top:-6px;border:solid var(--btn-ink,#5A4527);border-width:0 2px 2px 0;transform:rotate(45deg)}
   @keyframes tw-spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.think .tsteps li.now::before{animation:none}}
   .best{background:var(--card);color:var(--ink);border:1px solid var(--frame);border-radius:20px;padding:18px;box-shadow:var(--shadow-strong)}
@@ -590,7 +590,7 @@
     v.appendChild(btn("btn gold", payBtn(price, "相談する"), function(){
       var b = this; b.disabled = true;
       var body = re ? { day_id: W.day_id, dates: W.dates } : { category: W.kind, dates: W.dates };
-      thinkView();   // ★2026-12-16: 押した瞬間に「読んでいます」と段階を出す（支払いの返事を待たない）
+      thinkView(screen(true));   // ★2026-12-16: 押した瞬間に「読んでいます」と段階を出す（支払いの返事を待たない）
       payApi("/sday/api/consult", body).then(function(j){ showConsult(j.consult); }).catch(function(e){
         if (TV) { clearInterval(TV.timer); TV = null; }
         if (String(e.message) !== "login") confirmConsult();   // 支払えなかったときは確認の画面へ戻す
@@ -613,9 +613,8 @@
   // ── 考えている演出 → 結果 ──
   // ★2026-12-16 てつさん指示：押してから何も出ないと騙されたと思われる。段階・目安・閉じても知らせが届くことを見せる
   var TSTEPS = ["候補の日の星の位置を計算しています", "候補の日を比べています", "まとめています"], TV = null;
-  function thinkView(){
-    if (TV) return TV;
-    var v = screen(true);
+  function thinkView(v, t0){
+    if (TV) clearInterval(TV.timer);
     var t = el("div", "think"); t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
     t.appendChild(MiraiLoader.make());
     t.appendChild(el("p", null, "ミライが、候補の日の星の動きを読んでいます…"));
@@ -625,7 +624,7 @@
     t.appendChild(eta);
     t.appendChild(el("small", null, "画面を閉じても、できあがったらトークでお知らせします。開き直すと結果が見られます。"));
     v.appendChild(t);
-    var t0 = Date.now();
+    t0 = t0 || Date.now();
     TV = { t0: t0, timer: setInterval(function(){
       var s = (Date.now() - t0) / 1000, i = s < 8 ? 0 : (s < 30 ? 1 : 2);
       lis.forEach(function(li, k){ li.className = k < i ? "done" : (k === i ? "now" : ""); });
@@ -635,8 +634,9 @@
     return TV;
   }
   function showConsult(c){
+    var v = screen(true);
     if (c.status === "generating") {
-      thinkView();
+      thinkView(v, TV && TV.t0);   // 押した瞬間の画面から続けて（時間は引き継ぐ）
       var n = 0;
       (function tick(){ POLL = setTimeout(function(){
         api("/sday/api/consult_status", { id: c.id }).then(function(j){ if (j.consult.status === "generating" && ++n < 72) tick(); else showConsult(j.consult); })
@@ -645,10 +645,11 @@
       return;
     }
     if (TV) { clearInterval(TV.timer); TV = null; }
-    var v = screen(true);
     if (c.status === "failed") {
       v.appendChild(el("p", "q", ERR[c.error] || ERR.text));
-      v.appendChild(el("p", "lead", "お支払いいただいた分で、もう一度相談できます（追加の料金はかかりません）。"));
+      // ★2026-12-16: 仮押さえを取り消した相談は「お金を取っていない」、前に払った分は「もう一度相談できる」
+      v.appendChild(el("p", "lead", c.refunded ? "お支払いは取り消しました。料金はかかりません。時間をおいて、もう一度お試しください。"
+                                               : "お支払いいただいた分で、もう一度相談できます（追加の料金はかかりません）。"));
       v.appendChild(btn("btn", "候補を選びなおす", function(){ W.kind = c.category; W.day_id = c.day_id || null; pickMany(); }));
       v.appendChild(btn("btn ghost", "一覧へ", home));
       return;
