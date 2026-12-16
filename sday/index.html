@@ -94,6 +94,17 @@
   /* 作っている間の絵は /liff-theme/mirai-loader.css（5か所で共通・12/2） */
   .think p{font-size:17px;color:var(--navy)}
   .think small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+  /* 待っている間の段階（2026-12-16） */
+  .think .tsteps{list-style:none;margin:14px auto 4px;padding:0;text-align:left;display:inline-block}
+  .think .tsteps li{display:block;text-align:left;font-size:15px;color:var(--muted);padding:5px 0 5px 30px;position:relative;line-height:1.5}
+  .think .tsteps li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--btn-line,#D8C394);box-sizing:border-box}
+  .think .tsteps li.now{color:var(--ink);font-weight:700}
+  .think .tsteps li.now::before{border-color:var(--btn-bg,#D8C394);border-top-color:transparent;animation:tw-spin .9s linear infinite}
+  .think .tsteps li.done{color:var(--ink)}
+  .think .tsteps li.done::before{background:var(--btn-bg,#D8C394)}
+  .think .tsteps li.done::after{content:"✓";position:absolute;left:6px;top:50%;margin-top:-10px;font-size:11px;color:var(--btn-ink,#5A4527);font-weight:700}
+  @keyframes tw-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.think .tsteps li.now::before{animation:none}}
   .best{background:var(--card);color:var(--ink);border:1px solid var(--frame);border-radius:20px;padding:18px;box-shadow:var(--shadow-strong)}
   .best .crown{font-size:14px;color:var(--gold-text);font-weight:700}
   .best .bd{font-size:22px;font-weight:800;margin-top:2px}
@@ -579,7 +590,12 @@
     v.appendChild(btn("btn gold", payBtn(price, "相談する"), function(){
       var b = this; b.disabled = true;
       var body = re ? { day_id: W.day_id, dates: W.dates } : { category: W.kind, dates: W.dates };
-      payApi("/sday/api/consult", body).then(function(j){ showConsult(j.consult); }).catch(function(e){ b.disabled = false; fail(e); });
+      thinkView();   // ★2026-12-16: 押した瞬間に「読んでいます」と段階を出す（支払いの返事を待たない）
+      payApi("/sday/api/consult", body).then(function(j){ showConsult(j.consult); }).catch(function(e){
+        if (TV) { clearInterval(TV.timer); TV = null; }
+        if (String(e.message) !== "login") confirmConsult();   // 支払えなかったときは確認の画面へ戻す
+        fail(e);
+      });
     }));
   }
   function confirmRenew(it){
@@ -595,22 +611,44 @@
   }
 
   // ── 考えている演出 → 結果 ──
-  function showConsult(c){
+  // ★2026-12-16 てつさん指示：押してから何も出ないと騙されたと思われる。段階・目安・閉じても知らせが届くことを見せる
+  var TSTEPS = ["候補の日の星の位置を計算しています", "候補の日を比べています", "まとめています"], TV = null;
+  function thinkView(){
+    if (TV) return TV;
     var v = screen(true);
+    var t = el("div", "think"); t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+    t.appendChild(MiraiLoader.make());
+    t.appendChild(el("p", null, "ミライが、候補の日の星の動きを読んでいます…"));
+    var ul = el("ul", "tsteps"), lis = TSTEPS.map(function(x){ var li = el("li", null, x); ul.appendChild(li); return li; });
+    t.appendChild(ul);
+    var eta = el("small", "eta", "1分ほどかかります");
+    t.appendChild(eta);
+    t.appendChild(el("small", null, "画面を閉じても、できあがったらトークでお知らせします。開き直すと結果が見られます。"));
+    v.appendChild(t);
+    var t0 = Date.now();
+    TV = { t0: t0, timer: setInterval(function(){
+      var s = (Date.now() - t0) / 1000, i = s < 8 ? 0 : (s < 30 ? 1 : 2);
+      lis.forEach(function(li, k){ li.className = k < i ? "done" : (k === i ? "now" : ""); });
+      if (s >= 120) eta.textContent = "もう少しかかっています。できあがったらトークでお知らせします。";
+    }, 1000) };
+    lis[0].className = "now";
+    return TV;
+  }
+  function showConsult(c){
     if (c.status === "generating") {
-      var t = el("div", "think"); t.appendChild(MiraiLoader.make());
-      t.appendChild(el("p", null, "ミライが星の配置を読んでいます…"));
-      t.appendChild(el("small", null, "20秒ほどかかります。閉じても、あとで開き直すと結果が見られます。"));
-      v.appendChild(t);
+      thinkView();
       var n = 0;
       (function tick(){ POLL = setTimeout(function(){
-        api("/sday/api/consult_status", { id: c.id }).then(function(j){ if (j.consult.status === "generating" && ++n < 60) tick(); else showConsult(j.consult); })
-          .catch(function(){ if (++n < 60) tick(); });
+        api("/sday/api/consult_status", { id: c.id }).then(function(j){ if (j.consult.status === "generating" && ++n < 72) tick(); else showConsult(j.consult); })
+          .catch(function(){ if (++n < 72) tick(); });
       }, 2500); })();
       return;
     }
+    if (TV) { clearInterval(TV.timer); TV = null; }
+    var v = screen(true);
     if (c.status === "failed") {
       v.appendChild(el("p", "q", ERR[c.error] || ERR.text));
+      v.appendChild(el("p", "lead", "お支払いいただいた分で、もう一度相談できます（追加の料金はかかりません）。"));
       v.appendChild(btn("btn", "候補を選びなおす", function(){ W.kind = c.category; W.day_id = c.day_id || null; pickMany(); }));
       v.appendChild(btn("btn ghost", "一覧へ", home));
       return;

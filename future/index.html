@@ -90,6 +90,19 @@
   .wait h2 span{display:inline-block}   /* 「。」のあとで折り返す */
   .wait p{font-size:15px;color:var(--muted);margin-top:8px}
   .wait .chat{margin-top:22px}
+  /* 待っている間の段階（2026-12-16 てつさん指示：押してから届くまで何も出ないと、騙されたと思われる） */
+  .wait .steps{list-style:none;margin:16px auto 0;padding:0;text-align:left;display:inline-block}
+  .wait .steps li{font-size:15px;color:var(--muted);padding:5px 0 5px 30px;position:relative;line-height:1.5}
+  .wait .steps li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--btn-line,#D8C394);box-sizing:border-box}
+  .wait .steps li.now{color:var(--ink);font-weight:700}
+  .wait .steps li.now::before{border-color:var(--btn-bg,#D8C394);border-top-color:transparent;animation:pw-spin .9s linear infinite}
+  .wait .steps li.done{color:var(--ink)}
+  .wait .steps li.done::before{background:var(--btn-bg,#D8C394);border-color:var(--btn-bg,#D8C394)}
+  .wait .steps li.done::after{content:"✓";position:absolute;left:6px;top:50%;margin-top:-10px;font-size:11px;color:var(--btn-ink,#5A4527);font-weight:700}
+  .wait .eta{font-size:14px;color:var(--muted);margin-top:12px}
+  .wait .note{font-size:14px;color:var(--muted);margin-top:6px}
+  @keyframes pw-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.wait .steps li.now::before{animation:none}}
 
   .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 てつさん決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
@@ -469,6 +482,64 @@
     document.body.appendChild(w);
   }
 
+  // ── 待っている間の画面（2026-12-16 てつさん指示）。押した瞬間に出し、段階・目安・できあがり／失敗を見せる ──
+  var STEPS = ["星の位置を計算しています", "7つの運勢を読んでいます", "まとめています"];
+  var STEPS_PAIR = ["ふたりの星の位置を計算しています", "ふたりの相性を読んでいます", "まとめています"];
+  function progressView(){
+    var w = el("div", "wait");
+    w.setAttribute("role", "status"); w.setAttribute("aria-live", "polite");
+    w.appendChild(MiraiLoader.make());
+    var h = el("h2"); w.appendChild(h);
+    var ul = el("ul", "steps"), lis = (PAIR ? STEPS_PAIR : STEPS).map(function(t){ var li = el("li", null, t); ul.appendChild(li); return li; });
+    w.appendChild(ul);
+    var eta = el("p", "eta", "1分ほどかかります"); w.appendChild(eta);
+    var note = el("p", "note", "画面を閉じても、できあがったらトークにお届けします。"); w.appendChild(note);
+    var a = el("a", "chat", "トークに戻る"); a.href = CHAT_URL;
+    a.addEventListener("click", function(ev){ ev.preventDefault(); toChat(); });
+    w.appendChild(a);
+    function title(t){ h.textContent = ""; t.split(/(?<=。|…)/).forEach(function(x){ h.appendChild(el("span", null, x)); }); }
+    title(PAIR ? "ミライが、この日のふたりの星の動きを読んでいます…" : "ミライが、この日の星の動きを読んでいます…");
+    function step(i){ lis.forEach(function(li, k){ li.className = k < i ? "done" : (k === i ? "now" : ""); }); }
+    step(0);
+    document.body.appendChild(w);
+    var t0 = Date.now(), timer = null, poll = null, over = false;
+    function stop(){ over = true; if (timer) clearInterval(timer); if (poll) clearTimeout(poll); }
+    function tick(){
+      if (over) return;
+      var s = (Date.now() - t0) / 1000;
+      step(s < 8 ? 0 : (s < 35 ? 1 : 2));
+      if (s >= 120) { eta.textContent = "もう少しかかっています。できあがったらトークにお届けします。"; }
+    }
+    timer = setInterval(tick, 1000);
+    return {
+      remove: function(){ stop(); if (w.parentNode) w.parentNode.removeChild(w); },
+      done: function(){
+        stop(); step(3); title("できあがりました。トークに届けました。");
+        eta.textContent = PAIR ? "この日のふたりの相性は、LINE のトークでご覧ください。" : "この日の運勢は、LINE のトークでご覧ください。";
+        note.textContent = ""; a.textContent = "トークで見る";
+      },
+      failed: function(){
+        stop(); lis.forEach(function(li){ li.className = ""; }); title("うまく作れませんでした。");
+        eta.textContent = "お支払いは取り消しました。料金はかかりません。時間をおいて、もう一度お試しください。";
+        note.textContent = "";
+      },
+      busy: function(){ /* 前に押した分を作っている。同じように待つ */ },
+      watch: function(d){   // サーバーの作り具合を数秒ごとに見る（3分を過ぎたら見るのをやめ、トークに届くのを待ってもらう）
+        var self = this;
+        (function ask(){
+          if (over) return;
+          var body = PAIR ? { partner: PT.id, date: d } : { date: d };
+          api(PAIR ? "/future/api/pair/order/status" : "/future/api/order/status", body).then(function(j){
+            if (over) return;
+            if (j.status === "done") return self.done();
+            if (j.status === "failed") return self.failed();
+            if ((Date.now() - t0) / 1000 < 180) poll = setTimeout(ask, 3000);
+          }).catch(function(){ if (!over && (Date.now() - t0) / 1000 < 180) poll = setTimeout(ask, 5000); });
+        })();
+      }
+    };
+  }
+
   // ── お支払い（PAY.JP・2026-12-06）。3-Dセキュアが要るときだけ payjp.js を読み込み、本人確認の枠を開く ──
   var CARD_URL = "https://liff.line.me/2010604081-ZArs25u8?card=1";
   function loadPayjp(){
@@ -523,34 +594,38 @@
     order(p.d, function(){}, cs);
   }
 
+  var PV = null;   // 待っている間の画面（押した瞬間に出す・2026-12-16）
   function order(d, close, chargeId){
     var body = PAIR ? { partner: PT.id, date: d } : { date: d };
     if (chargeId) body.charge_id = chargeId;
+    close();
+    if (!PV) PV = progressView();
+    function endPV(){ if (PV) { PV.remove(); PV = null; } }
     (PAIR ? api("/future/api/pair/order", body) : api("/future/api/order", body)).then(function(j){
-      if (j.status === "checkout") { close(); toCheckout(d, j.url); return; }
+      if (j.status === "checkout") { endPV(); toCheckout(d, j.url); return; }
       if (j.status === "action") {
         // 登録したカードで払うとき、カード会社が本人確認を求めた。終わったら、同じ支払いの番号でもう一度頼む（結果はサーバーが確かめる）
-        if (!j.pk && j.url) { close(); toCheckout(d, j.url); return; }   // 公開鍵が無いときは Stripe の本人確認のページへ
+        if (!j.pk && j.url) { endPV(); toCheckout(d, j.url); return; }   // 公開鍵が無いときは Stripe の本人確認のページへ
+        endPV();
         return nextAction(j).then(function(){ order(d, close, j.charge_id); }, function(){
-          close(); toast("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。");
+          toast("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。");
         });
       }
       if (j.status === "tds") {
         // カード会社の本人確認（3Dセキュア）。終わったら、同じ支払いの番号でもう一度頼む（結果はサーバーが確かめる）
+        endPV();
         return loadPayjp().then(function(){
           return Payjp(j.pk, { threeDSecureWorkflow: "iframe" }).openThreeDSecureIframe(j.charge_id);
         }).then(function(){ order(d, close, j.charge_id); }, function(){
-          close(); toast("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。");
+          toast("カード会社の本人確認が終わらなかったため、お支払いをしていません。もう一度お試しください。");
         });
       }
-      close();
-      if (j.status === "sent") waitView("トークに届けました", "トークでご覧ください。");
-      else if (j.status === "busy") waitView("ミライが星を読んでいます。トークに届けます", (PAIR ? "この日のふたりの相性" : "この日の運勢") + "は、いま作っています。できあがったらトークに届きます。");
-      else { seen[d] = true; waitView("ミライが星を読んでいます。トークに届けます", "1分ほどでトークに届きます。この画面は閉じて大丈夫です。"); }
-      // 少し見せてから画面を閉じてトークへ戻す（LINE の中で開いたときだけ）
-      if (inClient()) setTimeout(function(){ try { liff.closeWindow(); } catch (e) {} }, 3500);
+      // ★2026-12-16: 画面は閉じずに、できあがり（トークに届いた）まで段階を見せる。閉じても届く
+      if (j.status === "sent") { PV.done(); PV = null; return; }
+      seen[d] = true;
+      PV.watch(d); PV = null;   // started・busy：作り具合を見ながら待つ
     }).catch(function(e){
-      close();
+      endPV();
       if (String(e.message) === "login") return;
       if (e.code === "range") toast("この日は選べません。" + rangeText());
       else if (e.code === "ephemeris") toast("いまは運勢を計算できない状態です。時間をおいてもう一度お試しください。");
