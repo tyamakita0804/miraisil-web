@@ -646,7 +646,7 @@
     }
     if (TV) { clearInterval(TV.timer); TV = null; }
     if (c.status === "failed") {
-      v.appendChild(el("p", "q", ERR[c.error] || ERR.text));
+      v.appendChild(el("p", "q", c.refunded ? "うまく作れませんでした。" : (ERR[c.error] || ERR.text)));
       // ★2026-12-16: 仮押さえを取り消した相談は「お金を取っていない」、前に払った分は「もう一度相談できる」
       v.appendChild(el("p", "lead", c.refunded ? "お支払いは取り消しました。料金はかかりません。時間をおいて、もう一度お試しください。"
                                                : "お支払いいただいた分で、もう一度相談できます（追加の料金はかかりません）。"));
