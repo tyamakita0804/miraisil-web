@@ -10,15 +10,18 @@
   <meta property="og:description" content="LINE の中で開く、今日の運勢 AIミライの画面です。">
   <meta property="og:image" content="https://miraisil.jp/ogp.png">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="stylesheet" href="/liff-theme/buttons.css">
   <style>
     :root {
-      --ink:    #1a1a2e;
-      --mid:    #4a4a6a;
-      --pale:   #8888aa;
-      --bg:     #f9f8fc;
+      /* 12/16 てつさん指示：紫・紺をやめ、金と茶色は buttons.css の1か所から（--btn-bg・--btn-ink・--btn-tint） */
+      --ink:    #2f2a24;
+      --mid:    #5c5549;
+      --pale:   #8f877a;
+      --bg:     #fbf8f1;
       --surface:#ffffff;
-      --accent: #7c6af7;
-      --rule:   #e4e2f0;
+      --accent: var(--btn-bg);       /* 金：線・印・ボタンの地 */
+      --accent-ink: var(--btn-ink);  /* 金色だった文字は茶色 */
+      --rule:   #ece4d4;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -44,7 +47,7 @@
       width: 40px;
       height: 40px;
       border: 3px solid var(--rule);
-      border-top-color: var(--accent);
+      border-top-color: var(--accent-ink);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin: 0 auto 24px;
@@ -79,7 +82,7 @@
       margin-top: 12px;
       padding: 10px 24px;
       background: transparent;
-      color: var(--accent);
+      color: var(--accent-ink);
       font-size: 14px;
       border: 1.5px solid var(--accent);
       border-radius: 8px;
@@ -113,10 +116,10 @@
 
 <!-- miraisil.jp/start からの LINE ログイン（2026-10-12）。?start=<token> のときだけ使う。
      LIFF のエンドポイントがこのページなので、ログイン後の処理をここで行う。 -->
-<div id="start-box" style="display:none;position:fixed;inset:0;background:#fbf8f1;color:#34374d;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;overflow:auto;padding:28px 16px;font-size:19px;line-height:1.75;z-index:10">
+<div id="start-box" style="display:none;position:fixed;inset:0;background:#fbf8f1;color:#3a342b;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;overflow:auto;padding:28px 16px;font-size:19px;line-height:1.75;z-index:10">
   <div style="max-width:480px;margin:0 auto;text-align:center">
-    <img src="/start/img/mirai_icon.png" alt="ミライ" width="110" height="110" style="border-radius:50%;box-shadow:0 4px 18px rgba(27,37,80,.25)">
-    <h2 id="start-title" style="color:#2f3768;font-size:24px;line-height:1.5;margin:16px 0 10px">LINEと連携しています…</h2>
+    <img src="/start/img/mirai_icon.png" alt="ミライ" width="110" height="110" style="border-radius:50%;box-shadow:0 4px 18px var(--btn-shadow)">
+    <h2 id="start-title" style="color:var(--btn-ink);font-size:24px;line-height:1.5;margin:16px 0 10px">LINEと連携しています…</h2>
     <p id="start-text" style="margin-bottom:8px"></p>
     <div id="start-actions"></div>
   </div>
@@ -166,7 +169,7 @@
       el.href = a.href; el.textContent = a.label;
       el.style.cssText = a.kind === "back" ? "display:block;margin-top:28px;padding:12px 10px;font-weight:400;font-size:14px;text-decoration:none;text-align:center;color:#9A9184" :   // 12/14 案A：トークに戻るは灰色の小さな文字だけ
         "display:block;margin-top:14px;padding:16px;border-radius:999px;font-weight:700;font-size:19px;text-decoration:none;text-align:center;" +
-        (a.kind === "line" ? "background:#06C755;color:#fff;box-shadow:0 8px 20px rgba(6,199,85,.25)" : a.kind === "gold" ? "background:linear-gradient(120deg,#3f4a8f,#5662a8);color:#fff" : "background:#fff;border:2px solid #c3c6db;color:#3f4a8f");
+        (a.kind === "line" ? "background:#06C755;color:#fff;box-shadow:0 8px 20px rgba(6,199,85,.25)" : a.kind === "gold" ? "background:var(--btn-bg);color:var(--btn-ink)" : "background:#fff;border:2px solid var(--btn-line);color:var(--btn-ink)");
       if (a.note) { var n = document.createElement("p"); n.textContent = a.note; n.style.cssText = "font-size:14px;color:#666a80;margin:8px 4px 0;line-height:1.7"; box.appendChild(el); box.appendChild(n); return; }
       box.appendChild(el);
     });

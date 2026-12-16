@@ -4,15 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>プライバシーポリシー | 今日の運勢</title>
+  <link rel="stylesheet" href="/liff-theme/buttons.css">
   <style>
     :root {
-      --ink:    #1a1a2e;
-      --mid:    #4a4a6a;
-      --pale:   #8888aa;
-      --bg:     #f9f8fc;
+      /* 12/16 てつさん指示：紫・紺をやめ、金と茶色は buttons.css の1か所から（--btn-bg・--btn-ink・--btn-tint） */
+      --ink:    #2f2a24;
+      --mid:    #5c5549;
+      --pale:   #8f877a;
+      --bg:     #fbf8f1;
       --surface:#ffffff;
-      --accent: #7c6af7;
-      --rule:   #e4e2f0;
+      --accent: var(--btn-bg);       /* 金：線・印・ボタンの地 */
+      --accent-ink: var(--btn-ink);  /* 金色だった文字は茶色 */
+      --rule:   #ece4d4;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -37,7 +40,7 @@
       color: var(--ink);
       text-decoration: none;
     }
-    .logo span { color: var(--accent); }
+    .logo span { color: var(--accent-ink); }
     .logo-tagline {
       font-size: 11px;
       color: var(--pale);
@@ -68,7 +71,7 @@
     h2 {
       font-size: 15px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-ink);
       letter-spacing: 0.06em;
       margin-bottom: 14px;
       display: flex;
@@ -111,7 +114,7 @@
       content: '–';
       position: absolute;
       left: 0;
-      color: var(--accent);
+      color: var(--accent-ink);
     }
     ol li {
       color: var(--mid);
@@ -123,7 +126,7 @@
       content: counter(item) '.';
       position: absolute;
       left: 0;
-      color: var(--accent);
+      color: var(--accent-ink);
       font-weight: 700;
       font-size: 13px;
     }
@@ -161,7 +164,7 @@
       margin-top: 8px;
     }
     .contact-box p { margin-bottom: 6px; font-size: 14px; }
-    .contact-box a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .contact-box a { color: var(--accent-ink); text-decoration: none; font-weight: 600; }
     .contact-box a:hover { text-decoration: underline; }
     .note {
       background: var(--surface);
@@ -172,7 +175,7 @@
       margin: 0 0 16px;
     }
     .note p { font-size: 14px; }
-    a { color: var(--accent); }
+    a { color: var(--accent-ink); }
     footer {
       text-align: center;
       padding: 32px 24px;
@@ -181,7 +184,7 @@
       border-top: 1px solid var(--rule);
     }
     footer a { color: var(--pale); text-decoration: none; }
-    footer a:hover { color: var(--accent); }
+    footer a:hover { color: var(--accent-ink); }
     footer nav { margin-bottom: 10px; }
     footer nav a { margin: 0 10px; }
     @media (max-width: 600px) {

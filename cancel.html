@@ -4,15 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>決済をキャンセルしました | 今日の運勢</title>
+  <link rel="stylesheet" href="/liff-theme/buttons.css">
   <style>
     :root {
-      --ink:    #1a1a2e;
-      --mid:    #4a4a6a;
-      --pale:   #8888aa;
-      --bg:     #f9f8fc;
+      /* 12/16 てつさん指示：紫・紺をやめ、金と茶色は buttons.css の1か所から（--btn-bg・--btn-ink・--btn-tint） */
+      --ink:    #2f2a24;
+      --mid:    #5c5549;
+      --pale:   #8f877a;
+      --bg:     #fbf8f1;
       --surface:#ffffff;
-      --accent: #7c6af7;
-      --rule:   #e4e2f0;
+      --accent: var(--btn-bg);       /* 金：線・印・ボタンの地 */
+      --accent-ink: var(--btn-ink);  /* 金色だった文字は茶色 */
+      --rule:   #ece4d4;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,7 +42,7 @@
       color: var(--ink);
       text-decoration: none;
     }
-    .logo span { color: var(--accent); }
+    .logo span { color: var(--accent-ink); }
 
     main {
       flex: 1;
@@ -97,7 +100,7 @@
     .btn {
       display: inline-block;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -120,8 +123,8 @@
       margin-top: 12px;
     }
     .btn-outline:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--accent-ink);
+      color: var(--accent-ink);
     }
 
     .btn-group {
@@ -139,7 +142,7 @@
       border-top: 1px solid var(--rule);
     }
     footer a { color: var(--pale); text-decoration: none; }
-    footer a:hover { color: var(--accent); }
+    footer a:hover { color: var(--accent-ink); }
     footer nav { margin-bottom: 10px; }
     footer nav a { margin: 0 10px; }
   </style>

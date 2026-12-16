@@ -4,7 +4,7 @@
    色は ivory-gold.css の金とアイボリー。宇宙は暗くしすぎない（藤色がかった紺を、外へ向けてアイボリーに溶かす）。 */
 .mloader{position:relative;width:260px;height:260px;margin:0 auto 18px;pointer-events:none}
 .mloader .ml-sky{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 50% 46%,#5b628f 0%,#6e74a0 34%,rgba(150,148,182,.55) 56%,rgba(243,235,220,0) 71%)}
+  background:radial-gradient(circle at 50% 46%,var(--btn-bg) 0%,var(--btn-bg) 34%,var(--btn-tint) 56%,rgba(243,235,220,0) 71%)}   /* 12/16：紺の後光をやめ淡い金に（buttons.css） */
 .mloader .ml-mirai{position:absolute;left:50%;top:50%;width:150px;margin:-92px 0 0 -75px;
   filter:drop-shadow(0 8px 14px rgba(43,36,24,.28));animation:ml-float 3.4s ease-in-out infinite}
 .mloader .ml-tw{position:absolute;width:10px;height:10px;color:var(--btn-bg,#D8C394);opacity:.3;animation:ml-twinkle 2.6s ease-in-out infinite}
