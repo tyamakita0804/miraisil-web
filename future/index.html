@@ -207,18 +207,29 @@
   .calm .pick .pt{margin:2px 0 0;color:var(--ink);opacity:.78}
   .calm .pick .pt svg,.calm .pick .pt em{color:var(--icon)}
   .calm .pick .psc{background:#fff!important;color:var(--pi,var(--ink))!important}
-  .calm .pick .pbtns{padding:0 14px}
-  .calm .pick .pbtns .prow:first-child{border-top:0}
-  .calm .prow{height:46px}
+  /* 4つのボタンは横1列（12/18 指示）：印＋短い言葉、値段や理由はボタンの下に小さく。使えないものは薄く */
+  .calm .pick .pbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px 4px}
+  .ptile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;margin:0;padding:7px 2px 6px;border:1px solid var(--hair);border-radius:14px;background:#fff;
+    font-family:inherit;color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;line-height:1.3}
+  .ptile .ic{width:22px;height:22px;color:var(--icon);line-height:0}
+  .ptile .lb{font-size:13px;font-weight:700;white-space:nowrap}
+  .ptile .nt{font-size:10.5px;color:var(--icon);white-space:nowrap;min-height:14px}
+  .ptile:disabled{cursor:default;background:#FBF9F5}
+  .ptile:disabled .ic,.ptile:disabled .lb{opacity:.35}
+  .ptile:disabled .nt{color:#B9AE9E}
+  .calm .pick.bump{animation:pickBump .42s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pickBump{0%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){.calm .pick.bump{animation:none}}
   .calm .day.cal.sel{outline:2.5px solid var(--pi,var(--icon));outline-offset:2px;box-shadow:0 3px 10px rgba(120,95,60,.22)}
   /* 初めてのときだけの指の見本（12/18 指示）：日付のマスを指が軽く押す動き。押すか数秒で消える */
-  .calhint{position:absolute;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .4s}
-  .calhint .fg{width:44px;height:44px;color:var(--pi,#5A4527);animation:calTap 1.4s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+  .calhint{position:absolute;z-index:6;pointer-events:none;transition:opacity .4s,left .7s ease-in-out,top .7s ease-in-out}
+  .calhint .fg{display:block;width:44px;height:44px;color:#5A4527;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));transition:transform .18s ease-out}
   .calhint .fg svg{display:block;width:100%;height:100%}
-  .calhint .bb{background:#fff;color:var(--ink);font-size:12.5px;font-weight:700;border:1px solid var(--btn-line);border-radius:999px;padding:4px 12px;white-space:nowrap;box-shadow:0 2px 8px rgba(120,95,60,.15)}
+  .calhint.press .fg{transform:scale(.86) translateY(2px)}
+  .calhint .rp{position:absolute;left:9px;top:-2px;width:22px;height:22px;border-radius:50%;border:2px solid #5A4527;opacity:0}
+  .calhint.press .rp{animation:calRipple .5s ease-out}
+  @keyframes calRipple{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.7)}}
   .calhint.out{opacity:0}
-  @keyframes calTap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-4px,-7px) scale(1)}60%{transform:translate(0,0) scale(.92)}}
-  @media (prefers-reduced-motion:reduce){.calhint .fg{animation:none}}
   .mcard{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--hair);border-radius:18px;box-shadow:0 4px 18px rgba(150,120,90,.07);padding:13px 12px 13px 14px;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink);margin-bottom:16px}
   .mcard img{width:52px;height:52px;border-radius:50%;flex:none;box-shadow:0 2px 8px rgba(150,120,90,.18)}
   .mcard .t{flex:1;min-width:0}
@@ -694,13 +705,12 @@
     w.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + "</svg>";
     return w.firstChild;
   }
-  function prow(o){   // 1行：左に印と名前、右端に小さく値段か無料と ›（使えない行は薄く、右に短い理由）
-    var b = el("button", "prow"); b.type = "button";
+  function prow(o){   // 横1列のボタン：印＋短い言葉、下に小さく値段か理由（使えないものは薄く・12/18 指示）
+    var b = el("button", "ptile"); b.type = "button"; b.setAttribute("aria-label", o.label + (o.note ? "（" + o.note + "）" : ""));
     var ic = el("span", "ic"); ic.appendChild(svg(o.icon)); b.appendChild(ic);
-    b.appendChild(el("span", "lb", o.label));
-    var rt = el("span", "rt", o.note || "");
-    if (o.go) { rt.appendChild(svg("chev")); b.addEventListener("click", o.go); } else b.disabled = true;
-    b.appendChild(rt);
+    b.appendChild(el("span", "lb", o.short));
+    b.appendChild(el("span", "nt", o.note || ""));
+    if (o.go) b.addEventListener("click", o.go); else b.disabled = true;
     $("pkbtns").appendChild(b);
   }
   function daysTo(d){
@@ -730,17 +740,20 @@
     $("pkbtns").innerHTML = "";
     // この日の運勢：今日・朝のカードが届いた過去の日は画面の中で無料。ほかは今までどおり（300円・前に見た日は無料）
     var showCard = k.today || (k.past && (k.delivered || k.reviewed));
-    prow({ icon: "fortune", label: "この日の運勢を見る",
+    prow({ icon: "fortune", label: "この日の運勢を見る", short: "運勢",
            note: showCard ? "無料" : (k.bought ? "無料" : yen(P.future)),
            go: function(){ if (showCard) viewDay(d); else ask(d); } });
-    prow({ icon: "pair", label: "この日のふたりの相性を見る", note: yen(P.pair), go: function(){ startPair(d); } });
-    prow({ icon: "review", label: "この日の運勢を振り返る",
+    prow({ icon: "pair", label: "この日のふたりの相性を見る", short: "相性", note: yen(P.pair), go: function(){ startPair(d); } });
+    prow({ icon: "review", label: "この日の運勢を振り返る", short: "振り返り",
            note: k.future ? "この日が来たら" : !k.canReview ? "90日以内の日だけ" : "無料",
            go: k.canReview && !k.future ? function(){ toLiff("review=1&d=" + d); } : null });
-    if (sid) prow({ icon: "star", label: "大切な日の画面を開く", note: "", go: function(){ toLiff("sday=1&day=" + sid); } });
-    else prow({ icon: "star", label: "この日を大切な日に登録する", note: k.future ? yen(P.sday) : "先の日だけ",
+    if (sid) prow({ icon: "star", label: "大切な日の画面を開く", short: "大切な日", note: "", go: function(){ toLiff("sday=1&day=" + sid); } });
+    else prow({ icon: "star", label: "この日を大切な日に登録する", short: "大切な日", note: k.future ? yen(P.sday) : "先の日だけ",
                 go: k.future ? function(){ toLiff("sday=1&new=1&date=" + d); } : null });
-    $("pick").hidden = false;
+    var pk = $("pick"), wasShown = !pk.hidden;
+    pk.hidden = false;
+    if (wasShown && pickPanel.last !== d) { pk.classList.remove("bump"); void pk.offsetWidth; pk.classList.add("bump"); }   // 別の日付を押したら軽く弾ませる
+    pickPanel.last = d;
     pickColor();
     calHint();
   }
@@ -753,28 +766,43 @@
     }
     document.body.style.paddingBottom = (pk.offsetHeight + 12) + "px";
   }
-  // 初めてのときだけ：指が日付のマスを押す見本（押すか5秒で消え、次からは出さない）
+  // 初めてのときだけ：指が日付のマスを押し、下の欄が切り替わる動きで見せる（文は出さない・12/18 指示）。
+  // 押すか5秒で消え、次からは出さない。5秒で消えたときは今日を選んだ状態に戻す
   function calHint(){
     if (calHint.done) return; calHint.done = true;
     if (lsGet("cal_hint_seen")) return;
-    var g = $("grid"), t = g.querySelector(".day.cal:not(.off):not(.sel)") ? (function(){
-      var all = [].slice.call(g.querySelectorAll(".day.cal:not(.off)")), i = all.indexOf(g.querySelector(".day.sel"));
-      return all[i + 2] || all[i - 2] || all[0]; })() : null;
-    if (!t) return;
+    var g = $("grid"), home = sel, wrap = g.parentNode, timers = [], alive = true;
+    var cells = function(){ return [].slice.call(g.querySelectorAll(".day.cal:not(.off)")); };
+    var all = cells(), i = all.indexOf(g.querySelector(".day.sel"));
+    var t1 = all[i + 2] || all[i - 2], t2 = all[i + 7] || all[i - 7] || all[i + 1];
+    if (!t1 || !t2) return;
+    var d1 = t1.dataset.d, d2 = t2.dataset.d;
     var h = el("div", "calhint");
-    h.innerHTML = '<span class="fg"><svg viewBox="0 0 48 48" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-      + '<path d="M19 26V9.5a3 3 0 0 1 6 0V22l.2-1.6a3 3 0 0 1 5.9.6v2.2l.3-1a3 3 0 0 1 5.8 1.2v2.3l.4-.8a2.8 2.8 0 0 1 5.3 1.4V33c0 6.6-5 11-11.4 11h-2.2c-4 0-6.9-1.6-9.2-4.6L12.6 31a3 3 0 0 1 4.6-3.8z"/></svg></span>'
-      + '<span class="bb">日付を押すと、下にできることが出ます</span>';
-    var wrap = g.parentNode; if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+    h.innerHTML = '<span class="rp"></span><span class="fg"><svg viewBox="0 0 48 48" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M19 26V9.5a3 3 0 0 1 6 0V22l.2-1.6a3 3 0 0 1 5.9.6v2.2l.3-1a3 3 0 0 1 5.8 1.2v2.3l.4-.8a2.8 2.8 0 0 1 5.3 1.4V33c0 6.6-5 11-11.4 11h-2.2c-4 0-6.9-1.6-9.2-4.6L12.6 31a3 3 0 0 1 4.6-3.8z"/></svg></span>';
+    if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
     wrap.appendChild(h);
-    var r = t.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-    var left = r.left - w.left + r.width / 2 - h.offsetWidth / 2;
-    left = Math.max(4, Math.min(left, w.width - h.offsetWidth - 4));
-    h.style.left = left + "px"; h.style.top = (r.top - w.top + r.height * 0.45) + "px";
-    var bye = function(){ if (!h.parentNode) return; lsSet("cal_hint_seen", "1"); h.classList.add("out"); setTimeout(function(){ if (h.parentNode) h.parentNode.removeChild(h); }, 450);
-                         document.removeEventListener("pointerdown", bye, true); };
-    document.addEventListener("pointerdown", bye, true);
-    setTimeout(bye, 5000);
+    function at(d){   // 指先（絵の左上から 20,4 のあたり）をマスの真ん中に
+      var c = g.querySelector('.day[data-d="' + d + '"]'); if (!c) return;
+      var r = c.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      h.style.left = (r.left - w.left + r.width / 2 - 20) + "px"; h.style.top = (r.top - w.top + r.height / 2 - 4) + "px";
+    }
+    function press(d){ if (!alive) return; h.classList.add("press"); sel = d; draw();
+      timers.push(setTimeout(function(){ h.classList.remove("press"); }, 260)); }
+    function later(ms, f){ timers.push(setTimeout(function(){ if (alive) f(); }, ms)); }
+    at(d1);
+    later(700, function(){ press(d1); });
+    later(1500, function(){ at(d2); });
+    later(2400, function(){ press(d2); });
+    later(3200, function(){ at(home); });
+    later(4100, function(){ press(home); });
+    function bye(restore){ if (!alive) return; alive = false; timers.forEach(clearTimeout); lsSet("cal_hint_seen", "1");
+      document.removeEventListener("pointerdown", onTap, true);
+      if (restore && sel !== home) { sel = home; draw(); }
+      h.classList.add("out"); setTimeout(function(){ if (h.parentNode) h.parentNode.removeChild(h); }, 450); }
+    function onTap(){ bye(false); }   // 押したときは、その人が押した日をそのまま選ぶ（戻さない）
+    document.addEventListener("pointerdown", onTap, true);
+    later(5000, function(){ bye(true); });
   }
 
   // ふたりの相性：お相手を選ぶ → 選んだ日の確認（今の画面の流れをそのまま使う）
