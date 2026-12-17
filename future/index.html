@@ -546,6 +546,11 @@
     timer = setInterval(tick, 1000);
     return {
       remove: function(){ stop(); if (w.parentNode) w.parentNode.removeChild(w); },
+      already: function(){   // ★2026-12-18: 送り直しの上限（何度も押されたとき）。送らずに、もう届いていることを伝える
+        stop(); step(3); title(PAIR ? "この日のふたりの相性はトークに届いています" : "この日の運勢はトークに届いています");
+        eta.textContent = "前にお届けしたカードを、LINE のトークでご覧ください。";
+        note.textContent = ""; a.textContent = "トークで見る";
+      },
       done: function(){
         stop(); step(3); title("できあがりました。トークに届けました。");
         eta.textContent = PAIR ? "この日のふたりの相性は、LINE のトークでご覧ください。" : "この日の運勢は、LINE のトークでご覧ください。";
@@ -654,7 +659,7 @@
         });
       }
       // ★2026-12-16: 画面は閉じずに、できあがり（トークに届いた）まで段階を見せる。閉じても届く
-      if (j.status === "sent") { PV.done(); PV = null; return; }
+      if (j.status === "sent") { if (j.limited) PV.already(); else PV.done(); PV = null; return; }
       seen[d] = true;
       PV.watch(d); PV = null;   // started・busy：作り具合を見ながら待つ
     }).catch(function(e){

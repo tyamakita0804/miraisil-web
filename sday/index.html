@@ -388,7 +388,7 @@
   function seeFortune(id, b){
     b.disabled = true;
     api("/sday/api/fortune", { id: id }).then(function(j){
-      toast(j.status === "busy" ? "いま作っています。できたらトークに届きます。" : j.status === "sent" ? "トークに届けました。" : "この日の運勢を作っています。1分ほどでトークに届きます。");
+      toast(j.status === "busy" ? "いま作っています。できたらトークに届きます。" : j.status === "sent" ? (j.limited ? "この日の運勢はトークに届いています。" : "トークに届けました。") : "この日の運勢を作っています。1分ほどでトークに届きます。");
       setTimeout(closeToChat, 1800);
     }).catch(function(e){ b.disabled = false; fail(e); });
   }
