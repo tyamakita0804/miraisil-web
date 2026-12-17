@@ -212,7 +212,8 @@
   .ptile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;margin:0;padding:7px 2px 6px;border:1px solid var(--hair);border-radius:14px;background:#fff;
     font-family:inherit;color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;line-height:1.3}
   .ptile .ic{width:22px;height:22px;color:var(--icon);line-height:0}
-  .ptile .lb{font-size:13px;font-weight:700;white-space:nowrap}
+  .ptile .lb{font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;min-height:2.6em;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}
+  .ptile .lb span{white-space:nowrap}
   .ptile .nt{font-size:10.5px;color:var(--icon);white-space:nowrap;min-height:14px}
   .ptile:disabled{cursor:default;background:#FBF9F5}
   .ptile:disabled .ic,.ptile:disabled .lb{opacity:.35}
@@ -708,7 +709,7 @@
   function prow(o){   // 横1列のボタン：印＋短い言葉、下に小さく値段か理由（使えないものは薄く・12/18 指示）
     var b = el("button", "ptile"); b.type = "button"; b.setAttribute("aria-label", o.label + (o.note ? "（" + o.note + "）" : ""));
     var ic = el("span", "ic"); ic.appendChild(svg(o.icon)); b.appendChild(ic);
-    b.appendChild(el("span", "lb", o.short));
+    var lb = el("span", "lb"); o.short.forEach(function(t){ lb.appendChild(el("span", null, t)); }); b.appendChild(lb);   // 入りきらなければ区切りで2行に
     b.appendChild(el("span", "nt", o.note || ""));
     if (o.go) b.addEventListener("click", o.go); else b.disabled = true;
     $("pkbtns").appendChild(b);
@@ -740,15 +741,15 @@
     $("pkbtns").innerHTML = "";
     // この日の運勢：今日・朝のカードが届いた過去の日は画面の中で無料。ほかは今までどおり（300円・前に見た日は無料）
     var showCard = k.today || (k.past && (k.delivered || k.reviewed));
-    prow({ icon: "fortune", label: "この日の運勢を見る", short: "運勢",
+    prow({ icon: "fortune", label: "この日の運勢を見る", short: ["この日の", "運勢"],
            note: showCard ? "無料" : (k.bought ? "無料" : yen(P.future)),
            go: function(){ if (showCard) viewDay(d); else ask(d); } });
-    prow({ icon: "pair", label: "この日のふたりの相性を見る", short: "相性", note: yen(P.pair), go: function(){ startPair(d); } });
-    prow({ icon: "review", label: "この日の運勢を振り返る", short: "振り返り",
+    prow({ icon: "pair", label: "この日のふたりの相性を見る", short: ["ふたりの", "相性"], note: yen(P.pair), go: function(){ startPair(d); } });
+    prow({ icon: "review", label: "この日の運勢を振り返る", short: ["この日を", "振り返る"],
            note: k.future ? "この日が来たら" : !k.canReview ? "90日以内の日だけ" : "無料",
            go: k.canReview && !k.future ? function(){ toLiff("review=1&d=" + d); } : null });
-    if (sid) prow({ icon: "star", label: "大切な日の画面を開く", short: "大切な日", note: "", go: function(){ toLiff("sday=1&day=" + sid); } });
-    else prow({ icon: "star", label: "この日を大切な日に登録する", short: "大切な日", note: k.future ? yen(P.sday) : "先の日だけ",
+    if (sid) prow({ icon: "star", label: "大切な日の画面を開く", short: ["大切な日を", "見る"], note: "", go: function(){ toLiff("sday=1&day=" + sid); } });
+    else prow({ icon: "star", label: "この日を大切な日に登録する", short: ["大切な日に", "登録"], note: k.future ? yen(P.sday) : "先の日だけ",
                 go: k.future ? function(){ toLiff("sday=1&new=1&date=" + d); } : null });
     var pk = $("pick"), wasShown = !pk.hidden;
     pk.hidden = false;
