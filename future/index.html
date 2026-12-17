@@ -791,7 +791,7 @@
     ["body", "footer"].forEach(function(k){ if (b[k]) { var x = flex(b[k], "vertical", true, 0); if (x) { if (b[k].paddingAll == null) x.style.padding = "16px"; w.appendChild(x); } } });
     return w;
   }
-  var RT = { "1": ["良かった", "g"], "0": ["ふつう", "n"], "-1": ["良くなかった", "b"] };
+  var RT = { "1": ["良かった", "g"], "0": ["ふつう", "n"], "-1": ["悪かった", "b"] };
   function viewDay(d){
     var v = el("div", "view"), inn = el("div", "in"); v.appendChild(inn);
     var hd = el("div", "vh"); hd.appendChild(el("b", null, longDate(d)));
