@@ -198,6 +198,27 @@
   .prow:disabled .lb,.prow:disabled .ic{opacity:.38}
   .prow:disabled .rt{color:#B9AE9E}
   .nb{display:inline-block}
+  /* 選んだ日の欄を画面のいちばん下に固定し、選んだマスと同じ色でつなぐ（12/18 指示）。
+     --pc は選んだマスの地の色、--pi はそのマスの文字の色（pickPanel で選んだマスから読む） */
+  .calm .pick{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border:0;border-radius:20px 20px 0 0;
+    padding:0 0 max(4px,env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(120,95,60,.16);max-width:520px;margin-inline:auto;background:#fff}
+  .calm .pick .phd{background:var(--pc,#F8F4EE);border-radius:20px 20px 0 0;padding:10px 16px 6px;border-top:3px solid var(--pi,var(--icon))}
+  .calm .pick .ph b{color:var(--ink)}
+  .calm .pick .pt{margin:2px 0 0;color:var(--ink);opacity:.78}
+  .calm .pick .pt svg,.calm .pick .pt em{color:var(--icon)}
+  .calm .pick .psc{background:#fff!important;color:var(--pi,var(--ink))!important}
+  .calm .pick .pbtns{padding:0 14px}
+  .calm .pick .pbtns .prow:first-child{border-top:0}
+  .calm .prow{height:46px}
+  .calm .day.cal.sel{outline:2.5px solid var(--pi,var(--icon));outline-offset:2px;box-shadow:0 3px 10px rgba(120,95,60,.22)}
+  /* 初めてのときだけの指の見本（12/18 指示）：日付のマスを指が軽く押す動き。押すか数秒で消える */
+  .calhint{position:absolute;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .4s}
+  .calhint .fg{width:44px;height:44px;color:var(--pi,#5A4527);animation:calTap 1.4s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+  .calhint .fg svg{display:block;width:100%;height:100%}
+  .calhint .bb{background:#fff;color:var(--ink);font-size:12.5px;font-weight:700;border:1px solid var(--btn-line);border-radius:999px;padding:4px 12px;white-space:nowrap;box-shadow:0 2px 8px rgba(120,95,60,.15)}
+  .calhint.out{opacity:0}
+  @keyframes calTap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-4px,-7px) scale(1)}60%{transform:translate(0,0) scale(.92)}}
+  @media (prefers-reduced-motion:reduce){.calhint .fg{animation:none}}
   .mcard{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--hair);border-radius:18px;box-shadow:0 4px 18px rgba(150,120,90,.07);padding:13px 12px 13px 14px;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink);margin-bottom:16px}
   .mcard img{width:52px;height:52px;border-radius:50%;flex:none;box-shadow:0 2px 8px rgba(150,120,90,.18)}
   .mcard .t{flex:1;min-width:0}
@@ -287,8 +308,8 @@
       <button class="pback" id="prepick" type="button" hidden>‹ お相手を選び直す</button>
     </div>
     <div class="pick" id="pick" hidden aria-live="polite">
-      <div class="ph"><b id="pkdate"></b><span class="psc" id="pkscore" hidden></span></div>
-      <div class="pt" id="pktag"></div>
+      <div class="phd"><div class="ph"><b id="pkdate"></b><span class="psc" id="pkscore" hidden></span></div>
+      <div class="pt" id="pktag"></div></div>
       <div class="pbtns" id="pkbtns"></div>
     </div>
     <button class="mcard" id="consult" type="button" hidden>
@@ -720,6 +741,40 @@
     else prow({ icon: "star", label: "この日を大切な日に登録する", note: k.future ? yen(P.sday) : "先の日だけ",
                 go: k.future ? function(){ toLiff("sday=1&new=1&date=" + d); } : null });
     $("pick").hidden = false;
+    pickColor();
+    calHint();
+  }
+  // 選んだマスの色を欄に移す（地＝--pc・文字＝--pi）。欄の高さぶん、ページの下をあける
+  function pickColor(){
+    var c = document.querySelector("#grid .day.sel"), pk = $("pick");
+    if (c) {   // 地は選んだマスの色そのまま、線と点数の字は同じ段階の濃い色（振り返って薄くなった日も読めるように）
+      var m = /\blv(\d)\b/.exec(c.className), ink = m ? "var(--lv" + m[1] + "-ink)" : c.classList.contains("sp") ? "var(--champ)" : "var(--icon)";
+      pk.style.setProperty("--pc", getComputedStyle(c).backgroundColor); pk.style.setProperty("--pi", ink); $("grid").style.setProperty("--pi", ink);
+    }
+    document.body.style.paddingBottom = (pk.offsetHeight + 12) + "px";
+  }
+  // 初めてのときだけ：指が日付のマスを押す見本（押すか5秒で消え、次からは出さない）
+  function calHint(){
+    if (calHint.done) return; calHint.done = true;
+    if (lsGet("cal_hint_seen")) return;
+    var g = $("grid"), t = g.querySelector(".day.cal:not(.off):not(.sel)") ? (function(){
+      var all = [].slice.call(g.querySelectorAll(".day.cal:not(.off)")), i = all.indexOf(g.querySelector(".day.sel"));
+      return all[i + 2] || all[i - 2] || all[0]; })() : null;
+    if (!t) return;
+    var h = el("div", "calhint");
+    h.innerHTML = '<span class="fg"><svg viewBox="0 0 48 48" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M19 26V9.5a3 3 0 0 1 6 0V22l.2-1.6a3 3 0 0 1 5.9.6v2.2l.3-1a3 3 0 0 1 5.8 1.2v2.3l.4-.8a2.8 2.8 0 0 1 5.3 1.4V33c0 6.6-5 11-11.4 11h-2.2c-4 0-6.9-1.6-9.2-4.6L12.6 31a3 3 0 0 1 4.6-3.8z"/></svg></span>'
+      + '<span class="bb">日付を押すと、下にできることが出ます</span>';
+    var wrap = g.parentNode; if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+    wrap.appendChild(h);
+    var r = t.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    var left = r.left - w.left + r.width / 2 - h.offsetWidth / 2;
+    left = Math.max(4, Math.min(left, w.width - h.offsetWidth - 4));
+    h.style.left = left + "px"; h.style.top = (r.top - w.top + r.height * 0.45) + "px";
+    var bye = function(){ if (!h.parentNode) return; lsSet("cal_hint_seen", "1"); h.classList.add("out"); setTimeout(function(){ if (h.parentNode) h.parentNode.removeChild(h); }, 450);
+                         document.removeEventListener("pointerdown", bye, true); };
+    document.addEventListener("pointerdown", bye, true);
+    setTimeout(bye, 5000);
   }
 
   // ふたりの相性：お相手を選ぶ → 選んだ日の確認（今の画面の流れをそのまま使う）
@@ -874,7 +929,7 @@
       (j.reviewed || []).forEach(function(x){ RV[x] = true; });
       (j.pair_bought || []).forEach(function(x){ PB[x] = true; });
       (j.delivered || []).concat(j.shown || []).forEach(function(x){ DL[x] = true; });
-      $("sub").textContent = "日付を選ぶと、下にできることが出ます";   // 値段は選んだ日の欄のボタンだけ
+      $("sub").textContent = ""; $("sub").hidden = true;   // 上の説明文は出さない（12/18 指示）。初めてのときだけ指の見本で見せる
       if (LG) { drawCats(); drawLevels(); }
       $("consult").hidden = false; sel = j.today;   // 開いたときは今日を選んだ状態
       $("consult").onclick = function(){ toLiff("sday=1&new=1&consult=1"); };   // 今の相談の流れ（大切な日の画面）
