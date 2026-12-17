@@ -90,7 +90,7 @@
   .wait h2 span{display:inline-block}   /* 「。」のあとで折り返す */
   .wait p{font-size:15px;color:var(--muted);margin-top:8px}
   .wait .chat{margin-top:22px}
-  /* 待っている間の段階（2026-12-16 てつさん指示：押してから届くまで何も出ないと、騙されたと思われる） */
+  /* 待っている間の段階（2026-12-16 指示：押してから届くまで何も出ないと、騙されたと思われる） */
   .wait .steps{list-style:none;margin:16px auto 0;padding:0;text-align:left;display:inline-block}
   .wait .steps li{font-size:15px;color:var(--muted);padding:5px 0 5px 30px;position:relative;line-height:1.5}
   .wait .steps li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--btn-line,#D8C394);box-sizing:border-box}
@@ -104,7 +104,7 @@
   @keyframes pw-spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.wait .steps li.now::before{animation:none}}
 
-  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 てつさん決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
+  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
          background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;font-size:16px;max-width:calc(100% - 32px);
          box-shadow:0 8px 24px rgba(90,70,30,.3);transition:all .3s;pointer-events:none;z-index:50}
@@ -112,7 +112,7 @@
   .fatal{text-align:center;padding:40px 8px}
   .fatal h2{color:var(--navy);font-size:21px;margin-bottom:8px}
 
-  /* 運勢カレンダー（?cal=1・2026-12-14 てつさん決定）。日付のメニューを1つのカレンダーから。色は ivory-gold.css の変数だけ */
+  /* 運勢カレンダー（?cal=1・2026-12-14 決定）。日付のメニューを1つのカレンダーから。色は ivory-gold.css の変数だけ */
   .day.rv{background:var(--done)}
   .day.buy::after{content:"";position:absolute;bottom:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold-text)}
   .day.today.cal{box-shadow:inset 0 0 0 2.5px var(--gold)}
@@ -121,7 +121,7 @@
   .calm .nav-btn{border:1px solid var(--hair);color:var(--icon);font-size:18px}
   .calm .qbtn,.calm .jump select{border:1px solid var(--hair);font-weight:500}
   .calm .qbtn{color:var(--icon)}
-  /* 月の選び方（12/14 夜 てつさん指示）：見出しを押すと年と月を選ぶ。今日・生まれた日は見出しのすぐ下に小さく */
+  /* 月の選び方（12/14 夜 指示）：見出しを押すと年と月を選ぶ。今日・生まれた日は見出しのすぐ下に小さく */
   .ymbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;border-radius:10px;padding:6px 10px;cursor:pointer;font-family:inherit}
   .ymbtn:active,.ymbtn[aria-expanded="true"]{background:#FBF5E9}
   .ymbtn svg{color:var(--icon);transition:transform .2s}
@@ -137,7 +137,7 @@
   .ympick .ms button{min-height:38px;border-radius:10px;border:1px solid var(--hair);background:#fff;font-size:15px;color:var(--ink);cursor:pointer;font-family:inherit}
   .ympick .ms button.on{border-color:var(--btn-line);background:#FBF5E9;font-weight:700}
   .ympick button:disabled{opacity:.3;cursor:default}
-  /* カレンダーと選んだ日の欄がなるべく下がらないように（12/14 夜 てつさん指示 4）：上の見出し・運の切り替え・色の見本を小さく */
+  /* カレンダーと選んだ日の欄がなるべく下がらないように（12/14 夜 指示 4）：上の見出し・運の切り替え・色の見本を小さく */
   .calm .wrap{padding-top:10px}
   .calm .head{gap:10px;margin:0 0 10px}
   .calm .head img{width:42px;height:42px}
@@ -438,7 +438,7 @@
                                                 : "この日の運勢を、朝と同じカードでトークに届けます。")));
     // 払うのは新しく見る日だけ（前に見た日は払わない）。PAY.JP の支払いを始めるまでは free（2026-12-06）
     // 申し込みの最後の画面（特商法 第12条の6）：分量・値段・支払いの時期と方法・届く時期・取り消しを出し、ボタンで支払いと分かるようにする。
-    // 値段は枠に大きく出し、ボタンには入れない（大切な日の 11/27 の決まり・12/6 てつさん指示）
+    // 値段は枠に大きく出し、ボタンには入れない（大切な日の 11/27 の決まり・12/6 指示）
     var pay = !again && ST && ST.free === false;
     if (pay) {
       var bill = el("div", "bill");
@@ -482,7 +482,7 @@
     document.body.appendChild(w);
   }
 
-  // ── 待っている間の画面（2026-12-16 てつさん指示）。押した瞬間に出し、段階・目安・できあがり／失敗を見せる ──
+  // ── 待っている間の画面（2026-12-16 指示）。押した瞬間に出し、段階・目安・できあがり／失敗を見せる ──
   var STEPS = ["星の位置を計算しています", "7つの運勢を読んでいます", "まとめています"];
   var STEPS_PAIR = ["ふたりの星の位置を計算しています", "ふたりの相性を読んでいます", "まとめています"];
   function progressView(){
@@ -638,7 +638,7 @@
   }
 
 
-  // ── 運勢カレンダー（?cal=1・2026-12-14 てつさん決定）───────────────────
+  // ── 運勢カレンダー（?cal=1・2026-12-14 決定）───────────────────
   // 印：振り返った日（金の地）・買ったことのある日（点）・大切な日（★）・今日（金の枠）。値段は日付を押したあとだけ。
   // 過去の朝のカードは、トークに送らず、この画面の中で見せる（通数を使わない）。
   var PRE_D = null;
@@ -659,7 +659,7 @@
     return b;
   }
   function toLiff(q){ location.href = LIFF_BASE + "?" + q; }
-  // ── 選んだ日の欄（12/14 てつさん指示）：日付・点数と流れ・4つのボタン（どの日でも同じ位置・使えないものは薄く） ──
+  // ── 選んだ日の欄（12/14 指示）：日付・点数と流れ・4つのボタン（どの日でも同じ位置・使えないものは薄く） ──
   // 細い線の印（絵文字は使わない・色は全部 --icon。12/14 夜）
   var ICON = {
     fortune: '<path d="M14.5 4.2a7.6 7.6 0 1 0 5.3 12.6A6.4 6.4 0 0 1 14.5 4.2z"/><path d="M18 3.5v3M16.5 5h3"/>',
@@ -856,7 +856,7 @@
     var saved = lsGet("cal_cat"); if (saved) CAT = saved;
     $("legend").hidden = true;   // 印の説明は使わない（大切な日は細い線の星とシャンパンゴールドの縁・今日は「今日」の札）
     $("lead").hidden = true;
-    // 月の選び方（12/14 夜 てつさん指示）：年と月の2つの選択欄はやめ、見出し「2026年12月」を押すと年と月を選ぶ。
+    // 月の選び方（12/14 夜 指示）：年と月の2つの選択欄はやめ、見出し「2026年12月」を押すと年と月を選ぶ。
     // 「今日」「生まれた日」は見出しのすぐ下に小さく。カレンダーと選んだ日の欄がなるべく下がらないように
     var jp = document.querySelector(".jump"), qk = document.querySelector(".quick"), nav = document.querySelector(".cal-nav");
     jp.hidden = true;

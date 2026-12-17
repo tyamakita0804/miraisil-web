@@ -39,7 +39,7 @@
   .field{margin-top:16px}
   .field label{display:block;font-size:15px;color:var(--muted);margin:0 2px 4px}
   .field input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:17px;background:#fdfcf9}
-  /* 名前の画面（12/12 てつさん指示）：見出し・入力欄・朝のカードの1行の見本・候補・ボタンだけ */
+  /* 名前の画面（12/12 指示）：見出し・入力欄・朝のカードの1行の見本・候補・ボタンだけ */
   .q.big{font-size:25px;margin:6px 2px 16px}
   .nm-in{width:100%;min-height:56px;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:19px;background:#fff}
   .pv{margin-top:12px;background:var(--cream-tint);border:1px solid var(--frame);border-radius:12px;padding:12px 14px}
@@ -142,7 +142,7 @@
   .item .warn{font-size:13px;color:var(--gold-text);margin-top:4px}
   .confirm{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bad-bg);font-size:14px;color:var(--bad)}
   .empty{font-size:16px;color:var(--muted);text-align:center;padding:18px 8px}
-  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 てつさん決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
+  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
          background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;font-size:16px;max-width:calc(100% - 32px);
          box-shadow:0 8px 24px rgba(90,70,30,.3);transition:all .3s;pointer-events:none;z-index:20}
@@ -160,7 +160,7 @@
   .guide p{font-size:16px;line-height:1.8;color:#4A4438}
   .btn.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
   .btn.danger.fill{background:var(--bad);color:#fff}
-  /* 大切な日の画面の「変える」をひとまとめに（12/14 夜 てつさん指示）。削除するは少し離す */
+  /* 大切な日の画面の「変える」をひとまとめに（12/14 夜 指示）。削除するは少し離す */
   .edit{margin-top:22px}
   .edit small{display:block;font-size:13px;color:var(--muted);margin:0 4px 8px}
   .edit .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -221,7 +221,7 @@
   }
   $("tochat").addEventListener("click", function(ev){ ev.preventDefault(); closeToChat(); });
   function iso(y, m, d){ return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d; }
-  // 届く回数（12/6 てつさん指示）：カウントダウンは30日前から当日まで毎朝。30日より近い日は、確認の画面に回数を出す。
+  // 届く回数（12/6 指示）：カウントダウンは30日前から当日まで毎朝。30日より近い日は、確認の画面に回数を出す。
   // 朝7時より前なら今日の朝の分も入る（special_days.deliveries と同じ数え方）
   function nextYear(s){ var p = s.split("-"); var y = +p[0] + 1, m = +p[1], d = +p[2]; if (m === 2 && d === 29 && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) d = 28; return iso(y, m, d); }
   function daysTo(s){ var a = ST.today.split("-"), b = s.split("-"); return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000); }
@@ -234,7 +234,7 @@
   function yen(n){ return n.toLocaleString("ja-JP") + "円"; }
   // 値段はふつうに出し、ボタンには値段も無料も付けない（2026-11-27。いまは支払いの仕組みができるまで0円のまま）
   function price(n){ return yen(n); }
-  // 支払いになるときは、ボタンで支払いと分かるようにする（値段は枠に出し、ボタンには入れない・12/6 てつさん指示）
+  // 支払いになるときは、ボタンで支払いと分かるようにする（値段は枠に出し、ボタンには入れない・12/6 指示）
   var PAY_VERB = { "決める": "支払って登録する", "相談する": "支払って相談する", "はじめる": "支払ってはじめる" };
   function payBtn(n, verb){ return (ST && ST.paid && PAY_VERB[verb]) || verb; }
 
@@ -335,7 +335,7 @@
   }
 
   var ST = null, W = {}, POLL = null;   // W：いま決めている内容（kind・name・date・dates・day_id）
-  // ★2026-12-13 てつさん指示：見出しの「大切な日を登録する」は登録の流れの画面だけ（reg=true）。ほかは「大切な日」。
+  // ★2026-12-13 指示：見出しの「大切な日を登録する」は登録の流れの画面だけ（reg=true）。ほかは「大切な日」。
   // ブラウザの上の題名も同じ。「登録 ◯件（10件まで）」は一覧だけ（setSub）。
   var HEAD_REG = "大切な日を登録する", HEAD = "大切な日";
   function head(reg){ var t = reg ? HEAD_REG : HEAD; $("h1").textContent = t; document.title = t + " | 今日の運勢 AIミライ"; $("sub").hidden = true; }
@@ -356,14 +356,14 @@
     ST.items.forEach(function(it){
       var c = el("div", "card item"), top = el("div", "top");
       top.appendChild(el("span", "ic", it.icon));
-      // 名前を付けていない日は、何の日かの言葉を2回出さない（大切な日の画面と同じ・12/13 てつさん指示）
+      // 名前を付けていない日は、何の日かの言葉を2回出さない（大切な日の画面と同じ・12/13 指示）
       var named = it.display !== it.label, extra = (it.yearly ? "毎年" : "") + (it.plan === "consult" ? (it.yearly ? "・" : "") + "ミライと決めた日" : "");
       var nb = el("div"); nb.appendChild(el("div", "nm", it.display));
       if (named || extra) nb.appendChild(el("div", "lbl", named ? it.label + (extra ? "・" + extra : "") : extra));
       top.appendChild(nb);
       top.appendChild(el("div", "left", it.days === 0 ? "今日" : ("あと" + it.days + "日")));
       c.appendChild(top);
-      c.appendChild(el("div", "when", it.when.replace(/・(今日|明日|あと\d+日)$/, "")));   // 「あと〇日」は右上に出ているので、日付の行には出さない（12/14 夜 てつさん指示）
+      c.appendChild(el("div", "when", it.when.replace(/・(今日|明日|あと\d+日)$/, "")));   // 「あと〇日」は右上に出ているので、日付の行には出さない（12/14 夜 指示）
       if (!it.covered) c.appendChild(el("div", "warn", "次の大切な日の分は、まだ始めていません（カウントダウンとミライのことばは止まっています）"));
       var row = el("div", "row");
       row.appendChild(btn("sbtn gold", "くわしく ›", function(){ dayView(it); }));
@@ -437,13 +437,13 @@
     var next = btn("btn", "次へ", askName); next.disabled = !W.kind; v.appendChild(next);
   }
 
-  // ── ①-2 名前（12/12 てつさん指示：独立した1画面。必須にはしない）──
+  // ── ①-2 名前（12/12 指示：独立した1画面。必須にはしない）──
   // 朝のカードの1行（special_days.countdown_text：種類の絵文字＋名前（かぎかっこなし）＋ まで あと〇日）と
   // 同じ形の見本を、入力に合わせてその場で書き換える。
   // 名前が空のときは、朝のカードと同じく種類の短い名前が出る。
   function askName(){
     var v = screen(true); backTo(v, askKind);
-    $("tochat").style.display = "none";   // 名前の画面では［トークに戻る］を出さない（12/12 てつさん指示）
+    $("tochat").style.display = "none";   // 名前の画面では［トークに戻る］を出さない（12/12 指示）
     v.appendChild(el("div", "step", "2 / 4"));
     v.appendChild(el("p", "q big", "この日に名前をつけましょう"));
     var o = ST.kinds.options[W.kind], hints = o.hints || [];
@@ -453,7 +453,7 @@
     var pv = el("div", "pv"), r1 = el("div", "row1"), t1 = el("span"), d1 = el("span", null, "›");
     pv.appendChild(el("small", null, "朝のカードでは、こう出ます")); r1.appendChild(t1); r1.appendChild(d1); pv.appendChild(r1);
     v.appendChild(pv);
-    // ★2026-12-13 てつさん指示：名前の候補のボタンは出さない。入力欄の薄い字の例だけ（種類ごとの1つ目の候補）。
+    // ★2026-12-13 指示：名前の候補のボタンは出さない。入力欄の薄い字の例だけ（種類ごとの1つ目の候補）。
     var go = btn("btn", "この名前で次へ", function(){ W.name = inp.value.trim(); afterName(); });
     v.appendChild(go);
     v.appendChild(btn("skip", "名前をつけずに進む", function(){ W.name = ""; afterName(); }));
@@ -611,7 +611,7 @@
   }
 
   // ── 考えている演出 → 結果 ──
-  // ★2026-12-16 てつさん指示：押してから何も出ないと騙されたと思われる。段階・目安・閉じても知らせが届くことを見せる
+  // ★2026-12-16 指示：押してから何も出ないと騙されたと思われる。段階・目安・閉じても知らせが届くことを見せる
   var TSTEPS = ["候補の日の星の位置を計算しています", "候補の日を比べています", "まとめています"], TV = null;
   function thinkView(v, t0){
     if (TV) clearInterval(TV.timer);
@@ -696,7 +696,7 @@
     v.appendChild(box);
     if (d.fortune) {
       v.appendChild(btn("btn gold", "この日の運勢を見る", function(){ seeFortune(d.id, this); }));
-      v.appendChild(el("p", "note", "登録した日の運勢は、何度でも無料で見られます"));   // 12/11 てつさん決定（大切な日の支払いに含む）
+      v.appendChild(el("p", "note", "登録した日の運勢は、何度でも無料で見られます"));   // 12/11 決定（大切な日の支払いに含む）
     }
     v.appendChild(btn("btn ghost", "一覧を見る", home));
   }
@@ -716,7 +716,7 @@
     calendar(v, { min: o.min, max: o.max, multi: false, selected: [sel], onChange: function(s){ sel = s[0]; shown.textContent = jdate(sel); } });
     v.appendChild(shown); v.appendChild(ok);
   }
-  // ── その日の画面（朝のカードの行から・2026-12-13 てつさん指示）──
+  // ── その日の画面（朝のカードの行から・2026-12-13 指示）──
   function findItem(id){ return ST.items.filter(function(x){ return String(x.id) === String(id); })[0]; }
   function openDay(id){
     var it = findItem(id);
@@ -744,7 +744,7 @@
       v.appendChild(btn("btn gold", payBtn(ST.prices.renew, "次の年の分をはじめる"), function(){ confirmRenew(it); }));
     }
     if (it.covered && it.fortune) v.appendChild(btn("btn gold", "この日の運勢を見る", function(){ seeFortune(it.id, this); }));
-    // 変えるボタンはひとまとめ（12/14 夜 てつさん指示）。押した先の見出しは今のまま
+    // 変えるボタンはひとまとめ（12/14 夜 指示）。押した先の見出しは今のまま
     var ed = el("div", "edit"), three = el("div", "three");
     ed.appendChild(el("small", null, "この大切な日を変える"));
     three.appendChild(btn("", "名前", function(){ renameDay(it); }));
@@ -774,7 +774,7 @@
     }
     inp.addEventListener("input", upd); upd();
   }
-  // ── 種類を変える（無料・2026-12-13 てつさん指示）。過ごし方は次から新しい種類で作る ──
+  // ── 種類を変える（無料・2026-12-13 指示）。過ごし方は次から新しい種類で作る ──
   function changeKind(it){
     var v = screen(); backTo(v, function(){ dayView(it); });
     v.appendChild(el("p", "q", "種類を変える"));

@@ -11,7 +11,7 @@
 <style>
   /* 会員プランの申し込み・解約（2026-12-06・PAY.JP）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
      申し込みの最後の画面（特商法 第12条の6）：値段・支払いの時期と方法・自動更新・始まる時期・解約の方法と返金を出す。
-     ボタンには値段を入れず、支払いと分かる言葉にする（12/6 てつさん指示）。 */
+     ボタンには値段を入れず、支払いと分かる言葉にする（12/6 指示）。 */
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -36,7 +36,7 @@
   .go:disabled,.ghost:disabled{opacity:.5}
   .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
   .ok{font-size:20px;font-weight:700;text-align:center;margin:4px 0 8px}
-  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 てつさん決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
+  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
   .fatal{text-align:center;padding:30px 10px}
   .fatal h2{font-size:20px;margin-bottom:8px}
 </style>
@@ -90,7 +90,7 @@
   <div id="done" class="card" hidden>
     <p class="ok" id="dtitle"></p>
     <p class="lead" id="dtext"></p>
-    <!-- 12/7 てつさん指示：解約したあとも、期限までは取り消せる -->
+    <!-- 12/7 指示：解約したあとも、期限までは取り消せる -->
     <button class="ghost" id="dundo" type="button" hidden>解約を取り消す</button>
   </div>
 

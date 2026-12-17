@@ -32,7 +32,7 @@
   .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
   .done{text-align:center}
   .done .big{font-size:20px;font-weight:700;margin:6px 0 8px}
-  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 てつさん決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
+  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
   .fatal{text-align:center;padding:30px 10px}
   .fatal h2{font-size:20px;margin-bottom:8px}
 </style>
@@ -150,7 +150,7 @@
     if (CANCELED) { store("pay_k", null); showErr("お支払いをやめました。料金はかかりません。"); }
     if (st.busy) { $("go").hidden = true; showErr(BUSY); return; }
     if (st.free) { $("how").textContent = "運営の方は、お支払いなしで始められます。"; $("go").textContent = "鑑定をはじめる"; return; }
-    $("go").textContent = "支払って申し込む";   // 値段は枠に大きく出し、ボタンには入れない（12/6 てつさん指示）
+    $("go").textContent = "支払って申し込む";   // 値段は枠に大きく出し、ボタンには入れない（12/6 指示）
     if (st.stripe) {
       $("how").textContent = "お支払い：登録したクレジットカードで、いまお支払い。お支払いのときに、カード会社の本人確認（3Dセキュア）を行います。カードの登録がまだの方は、次の画面でカードを入れていただきます。";
       $("cardnote").hidden = false;

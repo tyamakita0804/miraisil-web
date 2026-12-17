@@ -94,7 +94,7 @@
   .more{display:inline-block;margin:6px 4px 0;border:none;background:none;color:var(--gold-text);font-size:14px;cursor:pointer;padding:2px 0;text-decoration:underline}
 
   .empty{font-size:16px;color:var(--muted);text-align:center;padding:18px 8px}
-  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 てつさん決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
+  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}   /* 12/14 決定 案A：いちばん下に灰色の小さな文字だけ（全画面でそろえる） */
 
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
          background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;font-size:16px;max-width:calc(100% - 32px);
@@ -228,7 +228,7 @@
     for (var i = 0; i < first; i++) g.appendChild(el("div", "day blank"));
     $("splegend").hidden = !Object.keys(M.special || {}).length;
     for (var d = 1; d <= days; d++) {
-      // 日付指定で買った日（M.extra）は、ふだんの範囲の外でも選べる（11/28 てつさん決定・12/6）
+      // 日付指定で買った日（M.extra）は、ふだんの範囲の外でも選べる（11/28 決定・12/6）
       var key = iso(y, m, d), ok = (key >= M.start && key <= M.end) || isExtra(key);
       var sp = (M.special || {})[key];
       var b = el("button", "day" + (ok ? "" : " off") + (M.recorded[key] ? " done" : "") + (sp ? " sp" : "") + (key === selDate ? " sel" : ""), String(d));
