@@ -7,7 +7,7 @@
   background:radial-gradient(circle at 50% 46%,var(--btn-bg) 0%,var(--btn-bg) 34%,var(--btn-tint) 56%,rgba(243,235,220,0) 71%)}   /* 12/16：紺の後光をやめ淡い金に（buttons.css） */
 .mloader .ml-mirai{position:absolute;left:50%;top:50%;width:150px;margin:-92px 0 0 -75px;
   filter:drop-shadow(0 8px 14px rgba(43,36,24,.28));animation:ml-float 3.4s ease-in-out infinite}
-.mloader .ml-tw{position:absolute;width:10px;height:10px;color:var(--btn-bg,#D8C394);opacity:.3;animation:ml-twinkle 2.6s ease-in-out infinite}
+.mloader .ml-tw{position:absolute;width:10px;height:10px;color:var(--btn-bg,#C4A564);opacity:.3;animation:ml-twinkle 2.6s ease-in-out infinite}
 .mloader .ml-tw.ml-w{color:#FFFCF5}
 .mloader .ml-tw svg{display:block;width:100%;height:100%}
 /* 金色の細い輪（少し傾けた楕円）。星は輪の上をゆっくり回り、奥へ回ると薄くなる */
@@ -16,7 +16,7 @@
 .mloader .ml-ring{position:absolute;inset:0;border-radius:50%;border:1.6px solid rgba(216,195,148,.9);
   box-shadow:0 0 6px rgba(216,195,148,.8)}
 .mloader .ml-spin{position:absolute;inset:0;animation:ml-spin 7s linear infinite}
-.mloader .ml-os{position:absolute;left:50%;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;color:var(--btn-bg,#D8C394);
+.mloader .ml-os{position:absolute;left:50%;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;color:var(--btn-bg,#C4A564);
   animation:ml-counter 7s linear infinite, ml-depth 7s linear infinite}
 .mloader .ml-os svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(216,195,148,.95))}
 /* 輪と星の手前半分は、ミライの前を通る（同じものを重ね、下半分だけ見せる） */

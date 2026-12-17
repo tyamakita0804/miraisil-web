@@ -97,11 +97,11 @@
   /* 待っている間の段階（2026-12-16） */
   .think .tsteps{list-style:none;margin:14px auto 4px;padding:0;text-align:left;display:inline-block}
   .think .tsteps li{display:block;text-align:left;font-size:15px;color:var(--muted);padding:5px 0 5px 30px;position:relative;line-height:1.5}
-  .think .tsteps li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--btn-line,#D8C394);box-sizing:border-box}
+  .think .tsteps li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--btn-line,#C4A564);box-sizing:border-box}
   .think .tsteps li.now{color:var(--ink);font-weight:700}
-  .think .tsteps li.now::before{border-color:var(--btn-bg,#D8C394);border-top-color:transparent;animation:tw-spin .9s linear infinite}
+  .think .tsteps li.now::before{border-color:var(--btn-bg,#C4A564);border-top-color:transparent;animation:tw-spin .9s linear infinite}
   .think .tsteps li.done{color:var(--ink)}
-  .think .tsteps li.done::before{background:var(--btn-bg,#D8C394)}
+  .think .tsteps li.done::before{background:var(--btn-bg,#C4A564)}
   .think .tsteps li.done::after{content:"";position:absolute;left:9px;top:50%;width:4px;height:8px;margin-top:-6px;border:solid var(--btn-ink,#5A4527);border-width:0 2px 2px 0;transform:rotate(45deg)}
   @keyframes tw-spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.think .tsteps li.now::before{animation:none}}
