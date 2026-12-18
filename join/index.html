@@ -155,9 +155,9 @@
     api("/join/api/signup").then(function(j){
       if (j.status === "action") {
         return loadStripe().then(function(){ return Stripe(j.pk).handleNextAction({ clientSecret: j.client_secret }); })
-          .then(function(r){ if (r && r.error) throw r.error; return api("/join/api/signup", { charge_id: j.charge_id }); },
-                function(){ var e = new Error("tds"); e.code = "tds"; throw e; })
-          .catch(function(e){ if (e && (e.code === "tds" || e.type)) { var x = new Error("tds"); x.code = "tds"; throw x; } throw e; });
+          // 本人確認がうまくいっても、いかなくても、同じ番号でサーバーに確かめてもらう（うまくいかなければサーバーが申し込みを止める・料金なし）
+          .then(function(){ return api("/join/api/signup", { charge_id: j.charge_id }); },
+                function(){ return api("/join/api/signup", { charge_id: j.charge_id }); });
       }
       return j;
     }).then(function(j){
