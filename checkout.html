@@ -397,6 +397,25 @@
       });
   }
 
+  // ── 単品でカードを保存済みの人の会員登録の確認画面（2026-12-18・案 A）。?join=1 のとき、通行証を受け取って /join/ を開く ──
+  var JOIN_LOGIN_API = "https://miraisil-webhook.onrender.com/join/api/login";
+  function handleJoin() {
+    startView("会員登録の画面をひらいています…", "");
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    fetch(JOIN_LOGIN_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_token: liff.getAccessToken() }) })
+      .then(function(r) {
+        if (!r.ok) throw new Error("login " + r.status);
+        return r.json();
+      })
+      .then(function(j) {
+        try { sessionStorage.setItem("join_s", j.s); sessionStorage.removeItem("join_redir"); } catch (e) {}
+        goScreen("/join/");
+      })
+      .catch(function() {
+        startView("うまくひらけませんでした", "少し待ってから、もう一度お試しください。", [{ href: location.href, label: "もう一度試す", kind: "ghost" }, { href: CHAT_URL, label: "トークに戻る", kind: "back" }]);
+      });
+  }
+
   // ── 会員プランの申し込み・解約（2026-12-06・PAY.JP）。?member=1 のとき、通行証を受け取って /plan/ を開く ──
   var PLAN_LOGIN_API = "https://miraisil-webhook.onrender.com/plan/api/login";
   function handlePlan() {
@@ -429,7 +448,8 @@
       || _early.get("future") || (_early.get("liff.state") || "").indexOf("future=") >= 0
       || _early.get("card") || (_early.get("liff.state") || "").indexOf("card=") >= 0
       || _early.get("pay") || (_early.get("liff.state") || "").indexOf("pay=") >= 0
-      || _early.get("member") || (_early.get("liff.state") || "").indexOf("member=") >= 0) {
+      || _early.get("member") || (_early.get("liff.state") || "").indexOf("member=") >= 0
+      || _early.get("join") || (_early.get("liff.state") || "").indexOf("join=") >= 0) {
     document.getElementById("start-box").style.display = "block";
   }
 
@@ -441,6 +461,7 @@
       if (getParam("future")) { handleFuture(); return; }
       if (getParam("card")) { handleCard(); return; }
       if (getParam("pay") === "kantei") { handlePay(); return; }
+      if (getParam("join")) { handleJoin(); return; }
       if (getParam("member")) { handlePlan(); return; }
       var startToken = getParam("start");
       if (startToken) { handleStart(startToken); return; }

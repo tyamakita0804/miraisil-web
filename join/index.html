@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>会員登録 | 今日の運勢 AIミライ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/liff-theme/ivory-gold.css">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  /* 単品でカードを保存済みの人の会員登録の確認画面（2026-12-18・案 A）。色は /liff-theme/ivory-gold.css。ここに色の値を書かない。
+     Stripe の画面は出さず、保存済みのカードで申し込む。毎回カード会社の本人確認（3Dセキュア）を通す（鑑定書と同じ仕組み）。 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.7;min-height:100vh}
+  button{font-family:inherit;font-size:inherit;color:inherit}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+  .head{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .head img{width:52px;height:52px;border-radius:50%;box-shadow:0 3px 12px rgba(90,70,30,.2);flex:none}
+  .head h1{font-size:22px;color:var(--ink);line-height:1.4}
+  .head .sub{font-size:14px;color:var(--gold-text);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--frame);border-radius:18px;padding:18px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .name{font-size:20px;font-weight:700}
+  .price{font-size:30px;font-weight:800;color:var(--gold-deep);margin:6px 0 2px}
+  .price small{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+  .paywith{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--frame);border-radius:12px;font-size:16px}
+  .paywith .ic{font-size:20px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .go{display:block;width:100%;min-height:54px;border-radius:999px;border:none;background:var(--btn-bg);color:var(--btn-ink);font-size:18px;font-weight:700;margin-top:16px;cursor:pointer;text-align:center;text-decoration:none;line-height:54px}
+  .go:disabled{opacity:.5}
+  .go .l1,.go .l2{display:block;line-height:1.4}
+  .go .l1{font-size:14px;font-weight:400}
+  #go{padding:10px 12px;line-height:1.4}
+  .other{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer}
+  .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px}
+  .done{text-align:center}
+  .done .big{font-size:20px;font-weight:700;margin:6px 0 8px}
+  .chat{display:block;text-align:center;margin:28px auto 4px;max-width:320px;width:100%;padding:12px 10px;background:none;color:#9A9184;font-weight:400;font-size:14px;text-decoration:none;border-radius:0}
+  .fatal{text-align:center;padding:30px 10px}
+  .fatal h2{font-size:20px;margin-bottom:8px}
+</style>
+<script src="/liff-theme/fresh.js"></script>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="head">
+    <img src="/start/img/mirai_icon.png" alt="ミライ">
+    <div>
+      <h1>会員登録</h1>
+      <div class="sub" id="sub">読み込んでいます…</div>
+    </div>
+  </div>
+
+  <div id="buy" class="card" hidden>
+    <p class="name">会員プラン</p>
+    <p class="price">月額<span id="price"></span>円<small>（税込）</small></p>
+    <div class="paywith"><span class="ic">💳</span><span>お支払い：<span id="cardname"></span></span></div>
+    <p class="note">お申し込みと同時に490円（税込）をお支払いいただき、以後は毎月自動で更新されます。お支払いのときに、カード会社の本人確認（3Dセキュア）を行います。</p>
+    <p class="note">解約はいつでも、LINEで「解約」と送るだけです。</p>
+    <div class="err" id="err" hidden></div>
+    <button class="go" id="go" type="button"></button>
+    <button class="other" id="other" type="button">別のカードで申し込む</button>
+  </div>
+
+  <div id="done" class="card done" hidden>
+    <p class="big">お申し込みが完了しました</p>
+    <p>LINE のトークに、お支払いの完了のお知らせをお送りしました。明日の朝7時から、毎朝あなたの運勢をお届けします。</p>
+  </div>
+
+  <div id="fatal" class="fatal" hidden>
+    <h2 id="ftitle"></h2>
+    <p id="ftext"></p>
+  </div>
+
+  <a class="chat" id="tochat" href="https://line.me/R/oaMessage/%40768invlu/">トークに戻る</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var qs = new URLSearchParams(location.search);
+  var LIFF_URL = "https://liff.line.me/2010604081-ZArs25u8?join=1";
+  var CHAT_URL = "https://line.me/R/oaMessage/%40768invlu/";
+  var API = "https://miraisil-webhook.onrender.com";
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local && qs.get("api")) API = qs.get("api");
+  var ERR = "お申し込みができませんでした。時間をおいてお試しください。";
+  var BRAND = { visa: "Visa", mastercard: "Mastercard", jcb: "JCB", amex: "American Express", diners: "Diners Club", discover: "Discover" };
+
+  function $(id){ return document.getElementById(id); }
+  function store(k, v){ try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function fatal(t, s){ $("buy").hidden = true; $("fatal").hidden = false; $("ftitle").textContent = t; $("ftext").textContent = s || ""; $("sub").textContent = ""; }
+  function showErr(t){ var e = $("err"); e.textContent = t; e.hidden = false; }
+  function inClient(){ try { return !!(window.liff && liff.isInClient && liff.isInClient()); } catch (e) { return false; } }
+  $("tochat").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (inClient()) { try { liff.closeWindow(); setTimeout(function(){ location.href = CHAT_URL; }, 800); return; } catch (e) {} }
+    location.href = CHAT_URL;
+  });
+
+  var S = load("join_s") || (local ? qs.get("s") : null);
+  if (!S) {
+    var t = +(load("join_redir") || 0);
+    if (Date.now() - t > 20000) { store("join_redir", String(Date.now())); location.replace(LIFF_URL); }
+    else fatal("LINEとの連携ができませんでした。", "LINEのトークから、もう一度開いてください。");
+    return;
+  }
+  function api(path, body){
+    body = body || {}; body.s = S;
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function(r){
+        if (r.status === 401) { store("join_s", null); location.replace(LIFF_URL); throw new Error("login"); }
+        return r.json().then(function(j){ if (!r.ok) { var e = new Error(j.error || ("http " + r.status)); e.code = j.error; throw e; } return j; });
+      });
+  }
+  function loadStripe(){
+    return new Promise(function(ok, ng){
+      if (window.Stripe) return ok();
+      var sc = document.createElement("script"); sc.src = "https://js.stripe.com/v3/";
+      sc.onload = function(){ ok(); }; sc.onerror = function(){ ng(new Error("stripejs")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function toOther(){
+    $("other").disabled = true;
+    api("/join/api/other").then(function(j){ location.href = j.url; })
+      .catch(function(e){ $("other").disabled = false; if (e && e.message !== "login") showErr(ERR); });
+  }
+
+  api("/join/api/state").then(function(st){
+    $("sub").textContent = "今日の運勢 AIミライ";
+    if (st.member) { fatal("会員プランをご利用中です", "お申し込みは済んでいます。"); return; }
+    $("price").textContent = (st.price || 490).toLocaleString("ja-JP");
+    if (!st.card) { $("buy").hidden = false; $("go").hidden = true; $("cardname").textContent = "カードを入れてお申し込みください"; $("other").textContent = "カードを入れて申し込む"; return; }
+    var b = BRAND[st.card.brand] || "カード";
+    $("cardname").textContent = b + "（末尾" + st.card.last4 + "）";
+    // ボタン：「会員プラン 月額490円（税込）　カード（末尾◯◯◯◯）で申し込む」（12/18 てつさん指示の言葉）
+    var g = $("go"); g.textContent = "";
+    var l1 = document.createElement("span"); l1.className = "l1"; l1.textContent = "会員プラン 月額" + (st.price || 490).toLocaleString("ja-JP") + "円（税込）";
+    var l2 = document.createElement("span"); l2.className = "l2"; l2.textContent = "カード（末尾" + st.card.last4 + "）で申し込む";
+    g.appendChild(l1); g.appendChild(l2);
+    $("buy").hidden = false;
+  }).catch(function(e){
+    if (e && e.message === "login") return;
+    fatal("うまくひらけませんでした", "少し待ってから、もう一度お試しください。");
+  });
+
+  function finish(){ $("buy").hidden = true; $("done").hidden = false; }
+  $("other").addEventListener("click", toOther);
+  $("go").addEventListener("click", function(){
+    var b = this; b.disabled = true; $("err").hidden = true; $("other").disabled = true;
+    api("/join/api/signup").then(function(j){
+      if (j.status === "action") {
+        return loadStripe().then(function(){ return Stripe(j.pk).handleNextAction({ clientSecret: j.client_secret }); })
+          .then(function(r){ if (r && r.error) throw r.error; return api("/join/api/signup", { charge_id: j.charge_id }); },
+                function(){ var e = new Error("tds"); e.code = "tds"; throw e; })
+          .catch(function(e){ if (e && (e.code === "tds" || e.type)) { var x = new Error("tds"); x.code = "tds"; throw x; } throw e; });
+      }
+      return j;
+    }).then(function(j){
+      if (j && j.status === "processing") { showErr("お支払いを確かめています。少しあとで、トークのお知らせをご確認ください。"); return; }
+      finish();
+    }).catch(function(e){
+      b.disabled = false; $("other").disabled = false;
+      if (e && e.message === "login") return;
+      if (e && e.code === "member") { fatal("会員プランをご利用中です", "お申し込みは済んでいます。"); return; }
+      if (e && e.code === "tds") { showErr("カード会社の本人確認が終わらなかったため、お申し込みをしていません（料金はかかりません）。もう一度お試しください。"); return; }
+      if (e && e.code === "nocard") { showErr("保存したカードが見つかりませんでした。「別のカードで申し込む」からお申し込みください。"); return; }
+      if (e && e.code === "card") { showErr("このカードではお支払いができませんでした（料金はかかりません）。「別のカードで申し込む」からお試しください。"); return; }
+      showErr(ERR);
+    });
+  });
+})();
+</script>
+</body>
+</html>
