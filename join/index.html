@@ -137,7 +137,7 @@
     if (!st.card) { $("buy").hidden = false; $("go").hidden = true; $("cardname").textContent = "カードを入れてお申し込みください"; $("other").textContent = "カードを入れて申し込む"; return; }
     var b = BRAND[st.card.brand] || "カード";
     $("cardname").textContent = b + "（末尾" + st.card.last4 + "）";
-    // ボタン：「会員プラン 月額490円（税込）　カード（末尾◯◯◯◯）で申し込む」（12/18 てつさん指示の言葉）
+    // ボタン：「会員プラン 月額490円（税込）　カード（末尾◯◯◯◯）で申し込む」（12/18 決定の言葉）
     var g = $("go"); g.textContent = "";
     var l1 = document.createElement("span"); l1.className = "l1"; l1.textContent = "会員プラン 月額" + (st.price || 490).toLocaleString("ja-JP") + "円（税込）";
     var l2 = document.createElement("span"); l2.className = "l2"; l2.textContent = "カード（末尾" + st.card.last4 + "）で申し込む";
